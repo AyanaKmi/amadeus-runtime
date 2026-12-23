@@ -1,0 +1,65 @@
+/* Amadeus Runtime Web Console — layout kit.
+   Public layout kit for page composition. */
+/* Page layout kit for the 2026-11-09 navigation / information-architecture pass.
+   Composes existing primitives (.am-panel, .am-stat, .am-table, .am-pill) into the
+   dense two/three-column layers approved in the HTML review. No page defines its own
+   grid or number alignment here; the kit keeps the nine workspaces consistent. */
+
+.am-page-stack { display:grid; gap:var(--am-space-3); min-width:0; }
+.am-grid { display:grid; gap:var(--am-space-3); min-width:0; }
+.am-grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.am-grid-3 { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.92fr); }
+.am-grid-main { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); }
+@media (max-width:1180px) {
+  .am-grid-3 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .am-grid-3 > *:last-child { grid-column:1 / -1; }
+}
+@media (max-width:980px) {
+  .am-grid-2, .am-grid-3, .am-grid-main { grid-template-columns:minmax(0,1fr); }
+  .am-grid-3 > *:last-child { grid-column:auto; }
+}
+
+/* Key / value rows: label column is fixed so repeated facts line up. */
+.am-kv { display:grid; grid-template-columns:96px minmax(0,1fr); gap:6px 12px; margin:0; font-size:var(--am-font-size-small); }
+.am-kv dt { color:var(--am-color-text-secondary); }
+.am-kv dd { margin:0; color:var(--am-color-text-primary); overflow-wrap:anywhere; }
+
+/* One-line causal strip: current state -> change -> evidence. */
+.am-trace { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px 14px; border:1px solid var(--am-color-border); border-radius:var(--am-radius-md); background:var(--am-color-surface); }
+.am-trace b { font-size:var(--am-font-size-heading); font-weight:700; font-variant-numeric:tabular-nums; }
+.am-trace .am-trace-arrow { color:var(--am-color-text-muted); }
+.am-trace .am-trace-tip { margin-inline-start:auto; color:var(--am-color-text-muted); font-size:var(--am-font-size-micro); }
+
+.am-filters { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:10px; }
+.am-filters .am-sep { width:1px; height:18px; background:var(--am-color-border); margin:0 2px; }
+
+/* Folded technical detail: keeps the summary on one line. */
+.am-details { border:1px solid var(--am-color-border); border-radius:var(--am-radius-sm); background:var(--am-color-surface-secondary); padding:6px 10px; font-size:var(--am-font-size-small); }
+.am-details > summary { cursor:pointer; color:var(--am-color-text-secondary); }
+.am-details pre { margin:6px 0 0; font:12px/1.55 Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+
+.am-steps { display:grid; gap:9px; }
+.am-step { display:grid; grid-template-columns:20px minmax(0,1fr); gap:9px; }
+.am-step-no { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; border:1px solid var(--am-color-accent-border); background:var(--am-color-accent-soft); color:var(--am-color-accent); font-size:var(--am-font-size-micro); font-weight:700; }
+
+/* Sparkline-style bars: width 100%, height is the data. */
+.am-bars { display:flex; align-items:flex-end; gap:4px; height:96px; margin:8px 0 6px; }
+.am-bars i { flex:1; min-height:2px; border:1px solid var(--am-color-accent-border); border-bottom:0; border-radius:2px 2px 0 0; background:var(--am-color-accent-soft); }
+.am-bars i[data-current='true'] { border-color:var(--am-color-accent); background:var(--am-color-accent); }
+.am-legend { display:flex; flex-wrap:wrap; gap:14px; color:var(--am-color-text-secondary); font-size:var(--am-font-size-micro); }
+.am-legend b { color:var(--am-color-text-primary); }
+
+.am-pct { display:flex; align-items:center; gap:8px; }
+.am-pct-bar { flex:none; width:64px; height:5px; border-radius:99px; background:var(--am-color-surface-secondary); overflow:hidden; }
+.am-pct-bar i { display:block; height:100%; background:var(--am-color-accent); }
+
+.am-layer { display:grid; gap:8px; border-inline-start:2px solid var(--am-color-accent-border); padding-inline-start:10px; }
+.am-layer h3 { display:flex; align-items:center; gap:6px; margin:0; font-size:var(--am-font-size-small); }
+
+.am-tiny { color:var(--am-color-text-muted); font-size:var(--am-font-size-micro); }
+.am-mono { font:12px/1.55 Consolas,monospace; }
+.am-nowrap { white-space:nowrap; }
+.am-num { text-align:right; font-variant-numeric:tabular-nums; }
+.am-scroll-x { overflow:auto; min-width:0; }
+.am-table--auto { table-layout:auto; }
+.am-table td.am-tiny { white-space:normal; }

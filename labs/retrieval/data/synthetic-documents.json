@@ -1,0 +1,165 @@
+{
+  "schemaVersion": "amadeus-synthetic-documents-1",
+  "datasetId": "amadeus-e-synthetic-v1",
+  "synthetic": true,
+  "license": "CC0-1.0",
+  "provenance": "Self-authored synthetic documents for the Phase 04 E retrieval lab. No private corpus, user records, or external datasets were copied.",
+  "chunkingDefaults": {
+    "maxChunkChars": 220,
+    "maxChunkCountPerParagraph": 8
+  },
+  "documents": [
+    {
+      "docId": "doc-router-reset",
+      "title": "Router Reset Guide",
+      "category": "device",
+      "authority": "official",
+      "identity": "administered",
+      "status": "active",
+      "effectiveFrom": "2026-01-01",
+      "effectiveUntil": null,
+      "paragraphs": [
+        {
+          "paragraphId": "p1",
+          "heading": "Reset procedure",
+          "text": "To reset the router password, press the reset button on the back for ten seconds. The status LED blinks amber twice, then the admin password returns to the value printed on the label."
+        },
+        {
+          "paragraphId": "p2",
+          "heading": "Label defaults",
+          "text": "The default Wi-Fi name and admin password are printed on the bottom label. Change the admin password after the first login."
+        }
+      ]
+    },
+    {
+      "docId": "doc-node-runtime",
+      "title": "Node.js Runtime Notes",
+      "category": "runtime",
+      "authority": "official",
+      "identity": "administered",
+      "status": "active",
+      "effectiveFrom": "2026-01-01",
+      "effectiveUntil": null,
+      "paragraphs": [
+        {
+          "paragraphId": "p1",
+          "heading": "node:sqlite minimum version",
+          "text": "The node:sqlite module requires Node.js >= 22.5.0. Older Node.js releases do not provide that built-in module."
+        },
+        {
+          "paragraphId": "p2",
+          "heading": "ESM import errors",
+          "text": "Node.js throws ERR_MODULE_NOT_FOUND when an ESM import path does not exist. Check the relative path and the .js or .mjs file extension before retrying."
+        }
+      ]
+    },
+    {
+      "docId": "doc-cache-policy",
+      "title": "Cache Policy",
+      "category": "caching",
+      "authority": "official",
+      "identity": "administered",
+      "status": "active",
+      "effectiveFrom": "2026-06-01",
+      "effectiveUntil": null,
+      "paragraphs": [
+        {
+          "paragraphId": "p1",
+          "heading": "Current defaults",
+          "text": "The default cache.ttlSeconds value is 300 and the default cache.maxEntries value is 512. Entries older than the TTL are evicted before new writes."
+        },
+        {
+          "paragraphId": "p2",
+          "heading": "Configuration keys",
+          "text": "Set cache.ttlSeconds to change the expiration interval. Set cache.maxEntries to bound the number of retained entries."
+        }
+      ]
+    },
+    {
+      "docId": "doc-cache-policy-old",
+      "title": "Old Cache Policy (Superseded)",
+      "category": "caching",
+      "authority": "official",
+      "identity": "administered",
+      "status": "superseded",
+      "effectiveFrom": "2024-01-01",
+      "effectiveUntil": "2026-01-01",
+      "contradicts": [
+        "doc-cache-policy"
+      ],
+      "paragraphs": [
+        {
+          "paragraphId": "p1",
+          "heading": "Legacy defaults",
+          "text": "The default cache.ttlSeconds value was 60 and the default cache.maxEntries value was 128. This policy was superseded by the current cache policy."
+        }
+      ]
+    },
+    {
+      "docId": "doc-document-worker",
+      "title": "Document Worker",
+      "category": "documents",
+      "authority": "official",
+      "identity": "administered",
+      "status": "active",
+      "effectiveFrom": "2026-01-01",
+      "effectiveUntil": null,
+      "paragraphs": [
+        {
+          "paragraphId": "p1",
+          "heading": "Supported formats",
+          "text": "The document worker supports four formats: xlsx uses openpyxl and reads cached values only; pdf, docx and pptx use MarkItDown when its optional dependencies are installed."
+        },
+        {
+          "paragraphId": "p2",
+          "heading": "Conversion safety and limits",
+          "text": "The document worker returns text, warnings and structured error codes. It never uses OCR and never accesses the network. The default maxChars value is 20000, while the internal output limit protects against oversized extraction. Converted text is truncated only when maxChars is exceeded, and the warnings array then contains OUTPUT_TRUNCATED. Unsupported or corrupted inputs fail closed with explicit codes such as FILE_CORRUPT, DEPENDENCY_MISSING or OUTPUT_LIMIT, and missing optional format dependencies are reported instead of returning a false success."
+        }
+      ]
+    },
+    {
+      "docId": "doc-runtime-requirements",
+      "title": "Local Worker Requirements",
+      "category": "runtime",
+      "authority": "official",
+      "identity": "administered",
+      "status": "active",
+      "effectiveFrom": "2026-01-01",
+      "effectiveUntil": null,
+      "paragraphs": [
+        {
+          "paragraphId": "p1",
+          "heading": "Version requirements",
+          "text": "The local Python workers require Python >= 3.11. The Node.js side requires Node.js >= 22.5.0 for the built-in node:sqlite module. A compatible Python interpreter and Node.js runtime are both required for the cross-language worker example."
+        },
+        {
+          "paragraphId": "p2",
+          "heading": "Optional dependencies",
+          "text": "Core document worker protocol tests need only the Python standard library. Spreadsheet conversion needs openpyxl, while pdf, docx and pptx conversion need optional MarkItDown format dependencies."
+        }
+      ]
+    },
+    {
+      "docId": "doc-mixed-language",
+      "title": "検索インデックス 混合语言说明",
+      "category": "retrieval",
+      "authority": "official",
+      "identity": "administered",
+      "status": "active",
+      "effectiveFrom": "2026-01-01",
+      "effectiveUntil": null,
+      "paragraphs": [
+        {
+          "paragraphId": "p1",
+          "heading": "检索索引",
+          "text": "検索インデックスは段落単位で分割されます。検索索引と search index は同じ概念を指し、文書IDと段落IDを保存します。"
+        },
+        {
+          "paragraphId": "p2",
+          "heading": "出典情報",
+          "text": "検索インデックスの出典情報には docId、paragraphId、charStart、charEnd が含まれます。検索結果は回答を生成せず、根拠の抜粋と出典位置だけを返します。"
+        }
+      ]
+    }
+  ]
+}

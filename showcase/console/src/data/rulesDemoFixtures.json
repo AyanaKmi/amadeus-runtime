@@ -1,0 +1,181 @@
+{
+  "schema": "amadeus-rules-demo.v1",
+  "note": "公开纯规则示例：全部为合成输入与确定性结果，不连接会话宿主、存储、网络或真实平台。",
+  "tabs": [
+    {
+      "id": "subscription",
+      "label": "订阅规则",
+      "summary": "事件识别、显示时间变化抑制、规则打分与通知资格；不包含采集、SQLite 调度或完整订阅引擎。",
+      "source": "amadeus-runtime/subscriptions/rules · examples/subscriptions/rules.mjs",
+      "cases": [
+        {
+          "id": "display-time",
+          "title": "显示时间前缀变化不产生业务事件",
+          "input": [
+            "旧快照：3小时前 示例正文",
+            "新快照：2小时前 示例正文"
+          ],
+          "steps": [
+            { "label": "evaluateChange.verdict", "value": "type: null · reason: no-change", "tone": "neutral" },
+            { "label": "diff.modified", "value": "0 项", "tone": "ok" }
+          ],
+          "note": "只抑制显示时间前缀变化；内容没变就不产生业务事件。"
+        },
+        {
+          "id": "blocked-rules",
+          "title": "阻断规则优先于加分",
+          "input": [
+            "文本：广告 新版本发布",
+            "规则：block 广告；boost 发布 +25；minScore 20"
+          ],
+          "steps": [
+            { "label": "evaluateRules.blocked", "value": "true", "tone": "danger" },
+            { "label": "score / matched", "value": "0 · block:广告", "tone": "danger" }
+          ],
+          "note": "命中阻断规则时直接拒绝，不因后续加分放行。"
+        },
+        {
+          "id": "eligibility",
+          "title": "已启用订阅的即时通知资格",
+          "input": [
+            "订阅 enabled=true · schedule 1800s",
+            "事件 CONTENT_BLOCK_MODIFIED · rules=true",
+            "aiReview=false · aiSummary=false"
+          ],
+          "steps": [
+            { "label": "decideEligibility", "value": "eligible: true · code: NOTIFY_OK", "tone": "ok" },
+            { "label": "modelMode", "value": "none", "tone": "neutral" },
+            { "label": "notify", "value": "immediate", "tone": "neutral" }
+          ],
+          "note": "只判规则与配置资格；不采集、不调用模型、不投递。"
+        }
+      ]
+    },
+    {
+      "id": "task",
+      "label": "任务规则",
+      "summary": "事件校验、状态流转、通知资格与访问策略；不包含 TaskBridge 宿主、存储或发送器。",
+      "source": "amadeus-runtime/tasks/rules · examples/task-rules.mjs",
+      "cases": [
+        {
+          "id": "duplicate-event",
+          "title": "合法完成事件与重复事件",
+          "input": [
+            "task.started → task.completed（耗时 1m 5s）",
+            "source=codex · taskId=synthetic-task-1",
+            "resultSummary: Synthetic task finished and recorded a bounded summary."
+          ],
+          "steps": [
+            { "label": "首次 transition", "value": "accept", "tone": "ok" },
+            { "label": "重复完成事件", "value": "duplicate · status=completed", "tone": "neutral" },
+            { "label": "formatTaskNotification", "value": "包含 Codex / Synthetic task / 结果摘要", "tone": "neutral" }
+          ],
+          "note": "重复事件不二次推进状态；通知资格另由策略判定。"
+        },
+        {
+          "id": "notification-setting",
+          "title": "通知开关影响资格",
+          "input": [
+            "已完成任务事件",
+            "调用 notificationPermitted(event, { enabled: false })"
+          ],
+          "steps": [
+            { "label": "默认资格", "value": "true", "tone": "ok" },
+            { "label": "禁用后", "value": "false", "tone": "warn" }
+          ],
+          "note": "纯策略判定，不依赖通知队列或真实投递。"
+        },
+        {
+          "id": "member-query-policy",
+          "title": "查询策略：受信成员仅能读自己的任务",
+          "input": [
+            "actor：example / private / private:10001",
+            "ownerId=90001 · allow private=['10001'] · deny=[]"
+          ],
+          "steps": [
+            { "label": "canQuery / isOwner", "value": "true / false", "tone": "ok" },
+            { "label": "canReadTask(10001)", "value": "true", "tone": "ok" },
+            { "label": "canReadTask(20002)", "value": "false", "tone": "warn" }
+          ],
+          "note": "有效平台身份不等于 Owner，也不自动获得其他成员的任务。"
+        },
+        {
+          "id": "closed-policy",
+          "title": "空 allow 默认关闭，不受信身份拒绝",
+          "input": [
+            "同一受信成员，allow=[]（默认关闭）",
+            "actor：platform=local，allowAllWhenEmpty=true"
+          ],
+          "steps": [
+            { "label": "空 allow → canQuery", "value": "false", "tone": "danger" },
+            { "label": "local actor → senderQQ", "value": "''（空）", "tone": "danger" },
+            { "label": "local actor → canQuery", "value": "false", "tone": "danger" }
+          ],
+          "note": "默认关闭，allowAllWhenEmpty 只有显式 true 才放行；不受信平台主体在授权前失败关闭。"
+        }
+      ]
+    },
+    {
+      "id": "delivery",
+      "label": "交付事实",
+      "summary": "结果归一化、部分完成、未知与重试边界；不包含发送器、重试执行或平台确认。",
+      "source": "amadeus-runtime/delivery · examples/delivery-facts/run.mjs",
+      "cases": [
+        {
+          "id": "partial-batch",
+          "title": "部分完成：1 成功 + 1 发送前拒绝",
+          "input": [
+            "sent: synthetic-2",
+            "failed: pre-send · SEND_INVALID_INPUT"
+          ],
+          "steps": [
+            { "label": "outcome.state", "value": "partial", "tone": "warn" },
+            { "label": "confirmed / failed", "value": "1 / 1", "tone": "neutral" },
+            { "label": "retryable", "value": "false", "tone": "neutral" },
+            { "label": "errorCode", "value": "SEND_INVALID_INPUT", "tone": "danger" }
+          ],
+          "note": "部分完成必须逐项说明，不报整批送达，也不自动重试。"
+        },
+        {
+          "id": "unconfirmed-dedupe",
+          "title": "未确认来源的去重记录降级为 unknown",
+          "input": [
+            "sent: [{ deduped: true }] · 缺少 dedupeSource='confirmed'"
+          ],
+          "steps": [
+            { "label": "outcome.state", "value": "unknown", "tone": "danger" },
+            { "label": "errorCode", "value": "DEDUPE_SOURCE_UNCONFIRMED", "tone": "danger" },
+            { "label": "retryable", "value": "false", "tone": "neutral" }
+          ],
+          "note": "没有已确认来源的本地去重只能算未知，不升级为 sent 或 deduped。"
+        },
+        {
+          "id": "unknown-vs-retryable",
+          "title": "传输异常 unknown 与可重试发送前失败",
+          "input": [
+            "attempt 1: SEND_TRANSPORT_UNKNOWN（connection reset）",
+            "attempt 2: SEND_RATE_LIMITED · phase=pre-send · retryable=true"
+          ],
+          "steps": [
+            { "label": "attempt 1", "value": "state: unknown · retryable: false", "tone": "danger" },
+            { "label": "attempt 2", "value": "state: failed · retryable: true", "tone": "warn" }
+          ],
+          "note": "只有明确 failed 且 retryable=true 才允许自动重试；unknown 必须先核对，不折叠为 failed。"
+        },
+        {
+          "id": "ledger-summary",
+          "title": "只读账本汇总保留 unknown",
+          "input": [
+            "1 次操作的 items：[sent, unknown, rejected]"
+          ],
+          "steps": [
+            { "label": "operations / items", "value": "1 / 3", "tone": "neutral" },
+            { "label": "sent / failed / unknown", "value": "1 / 1 / 1", "tone": "warn" },
+            { "label": "pending", "value": "0", "tone": "neutral" }
+          ],
+          "note": "只读投影汇总状态；不触发重发或在失败时改写事实。"
+        }
+      ]
+    }
+  ]
+}

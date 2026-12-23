@@ -1,0 +1,16 @@
+{
+  "name": "amadeus-mcp-markitdown-lab",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "TA-01 Phase 03-D isolated MCP Client + MarkItDown sandbox experiment. Not a production dependency.",
+  "scripts": {
+    "test": "node test/run-mcp-lab.mjs",
+    "verify": "node test/run-mcp-lab.mjs --json test-out/mcp-lab-results.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.5.0",
+    "@modelcontextprotocol/server": "2.5.0"
+  }
+}

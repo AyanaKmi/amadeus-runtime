@@ -1,0 +1,419 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:amadeus:ta01:lab-protocol:1",
+  "title": "TA-01 Lab Data Exchange Protocol 1 (ta01-lab-protocol-1)",
+  "description": "Machine-checkable contract for the independent Python Lab HTTP/Worker experiment. Aligned with labs/python/src/amadeus_lab (api.py, worker.py, cli.py/benchmark.py). Not a production entry. HTTP request models use extra='forbid' and have no requestId (sending one is rejected with 400 INVALID_INPUT); the Node client attaches a local requestId only to client-side outputs/errors, so optional requestId is allowed only on response schemas as a client correlation extension. Worker request ID is the mandatory `id` field and is echoed in responses. HTTP success responses omit `ok`; errors use {error:{code,message,details?}} with HTTP 4xx/5xx. Worker error responses use {id,ok:false,error:{code,message,details?}}. Vectors are L2-normalized float lists rounded to 6 decimals, returned in input order; dim must equal 384 for Xenova/multilingual-e5-small q8.",
+  "$defs": {
+    "modelMetadata": {
+      "type": "object",
+      "required": ["id", "revision", "dim", "precision", "pooling", "normalize", "query_prefix", "passage_prefix", "max_length", "provider"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string" },
+        "dim": { "type": "integer", "minimum": 1 },
+        "precision": { "type": "string", "minLength": 1 },
+        "pooling": { "type": "string", "minLength": 1 },
+        "normalize": { "const": true },
+        "query_prefix": { "type": "string" },
+        "passage_prefix": { "type": "string" },
+        "max_length": { "type": "integer", "minimum": 1 },
+        "provider": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "errorPayload": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string" },
+        "details": {}
+      },
+      "additionalProperties": false
+    },
+    "httpErrorResponse": {
+      "type": "object",
+      "required": ["error"],
+      "properties": { "error": { "$ref": "#/$defs/errorPayload" } },
+      "additionalProperties": false
+    },
+    "modelRef": {
+      "anyOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/modelMetadata" }
+      ]
+    },
+    "healthResponse": {
+      "type": "object",
+      "required": ["status", "model_loaded", "service_ready", "protocol", "model", "dim", "providers", "load_ms", "memory", "error", "pid"],
+      "properties": {
+        "status": { "enum": ["ready", "loading", "model_missing"] },
+        "model_loaded": { "type": "boolean" },
+        "service_ready": { "type": "boolean" },
+        "protocol": { "const": "ta01-lab-protocol-1" },
+        "model": { "$ref": "#/$defs/modelMetadata" },
+        "dim": { "type": ["integer", "null"], "minimum": 1 },
+        "providers": { "type": "array", "items": { "type": "string" } },
+        "load_ms": { "type": ["number", "null"] },
+        "memory": { "type": "object" },
+        "error": { "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/errorPayload" }] },
+        "pid": { "type": "integer" },
+        "requestId": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "embedRequest": {
+      "type": "object",
+      "required": ["texts"],
+      "properties": {
+        "texts": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "kind": { "enum": ["raw", "query", "passage"] },
+        "batch_size": { "type": "integer", "minimum": 1, "maximum": 128 },
+        "model": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "embedResponseBase": {
+      "type": "object",
+      "properties": {
+        "vectors": { "type": "array", "items": { "type": "array", "minItems": 1, "items": { "type": "number" } } },
+        "dim": { "type": "integer", "minimum": 1 },
+        "count": { "type": "integer", "minimum": 1 },
+        "kind": { "enum": ["raw", "query", "passage"] },
+        "model": { "$ref": "#/$defs/modelMetadata" },
+        "ms": { "type": "number", "minimum": 0 }
+      }
+    },
+    "httpEmbedResponse": {
+      "type": "object",
+      "required": ["protocol", "vectors", "dim", "count", "kind", "model", "ms"],
+      "properties": {
+        "protocol": { "const": "ta01-lab-protocol-1" },
+        "requestId": { "type": "string" },
+        "vectors": { "type": "array", "items": { "type": "array", "minItems": 1, "items": { "type": "number" } } },
+        "dim": { "type": "integer", "minimum": 1 },
+        "count": { "type": "integer", "minimum": 1 },
+        "kind": { "enum": ["raw", "query", "passage"] },
+        "model": { "$ref": "#/$defs/modelMetadata" },
+        "ms": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "workerEmbedResponse": {
+      "type": "object",
+      "required": ["id", "ok", "vectors", "dim", "count", "kind", "model", "ms"],
+      "properties": {
+        "id": { "type": ["string", "number"] },
+        "ok": { "const": true },
+        "protocol": { "const": "ta01-lab-protocol-1" },
+        "vectors": { "type": "array", "items": { "type": "array", "minItems": 1, "items": { "type": "number" } } },
+        "dim": { "type": "integer", "minimum": 1 },
+        "count": { "type": "integer", "minimum": 1 },
+        "kind": { "enum": ["raw", "query", "passage"] },
+        "model": { "$ref": "#/$defs/modelMetadata" },
+        "ms": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "similarityTextRequest": {
+      "type": "object",
+      "required": ["a", "b"],
+      "properties": {
+        "a": { "type": "string", "minLength": 1 },
+        "b": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["raw", "query", "passage"] },
+        "model": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "similarityVectorRequest": {
+      "type": "object",
+      "required": ["aVector", "bVector"],
+      "properties": {
+        "aVector": { "type": "array", "minItems": 1, "items": { "type": "number" } },
+        "bVector": { "type": "array", "minItems": 1, "items": { "type": "number" } }
+      },
+      "additionalProperties": false
+    },
+    "similarityRequest": {
+      "anyOf": [
+        { "$ref": "#/$defs/similarityTextRequest" },
+        { "$ref": "#/$defs/similarityVectorRequest" }
+      ]
+    },
+    "httpSimilarityResponse": {
+      "type": "object",
+      "required": ["protocol", "similarity", "mode", "kind", "model", "ms"],
+      "properties": {
+        "protocol": { "const": "ta01-lab-protocol-1" },
+        "requestId": { "type": "string" },
+        "similarity": { "type": "number", "minimum": -1, "maximum": 1 },
+        "mode": { "enum": ["text", "vector"] },
+        "kind": { "anyOf": [{ "type": "null" }, { "enum": ["raw", "query", "passage"] }] },
+        "model": { "$ref": "#/$defs/modelRef" },
+        "ms": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "workerHealthResponse": {
+      "type": "object",
+      "required": ["id", "ok", "status", "protocol", "model", "dim", "providers", "load_ms", "pid"],
+      "properties": {
+        "id": { "type": ["string", "number"] },
+        "ok": { "const": true },
+        "status": { "const": "ready" },
+        "protocol": { "const": "ta01-lab-protocol-1" },
+        "model": { "$ref": "#/$defs/modelMetadata" },
+        "dim": { "type": "integer", "minimum": 1 },
+        "providers": { "type": "array", "items": { "type": "string" } },
+        "load_ms": { "type": ["number", "null"] },
+        "memory": { "type": "object" },
+        "pid": { "type": "integer" }
+      },
+      "additionalProperties": false
+    },
+    "workerSimilarityResponse": {
+      "type": "object",
+      "required": ["id", "ok", "similarity", "mode", "ms"],
+      "properties": {
+        "id": { "type": ["string", "number"] },
+        "ok": { "const": true },
+        "protocol": { "const": "ta01-lab-protocol-1" },
+        "similarity": { "type": "number", "minimum": -1, "maximum": 1 },
+        "mode": { "enum": ["text", "vector"] },
+        "kind": { "enum": ["raw", "query", "passage"] },
+        "model": { "$ref": "#/$defs/modelRef" },
+        "ms": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "workerShutdownResponse": {
+      "type": "object",
+      "required": ["id", "ok", "shutting_down"],
+      "properties": {
+        "id": { "type": ["string", "number", "null"] },
+        "ok": { "const": true },
+        "shutting_down": { "const": true }
+      },
+      "additionalProperties": false
+    },
+    "workerErrorResponse": {
+      "type": "object",
+      "required": ["id", "ok", "error"],
+      "properties": {
+        "id": { "type": ["string", "number", "null"] },
+        "ok": { "const": false },
+        "error": { "$ref": "#/$defs/errorPayload" }
+      },
+      "additionalProperties": false
+    },
+    "workerReadyEvent": {
+      "type": "object",
+      "required": ["event", "protocol", "model", "dim", "providers", "load_ms", "pid"],
+      "properties": {
+        "event": { "const": "ready" },
+        "protocol": { "const": "ta01-lab-protocol-1" },
+        "model": { "$ref": "#/$defs/modelMetadata" },
+        "dim": { "type": "integer", "minimum": 1 },
+        "providers": { "type": "array", "items": { "type": "string" } },
+        "load_ms": { "type": ["number", "null"] },
+        "pid": { "type": "integer" }
+      },
+      "additionalProperties": false
+    },
+    "workerStartupErrorEvent": {
+      "type": "object",
+      "required": ["event", "ok", "error"],
+      "properties": {
+        "event": { "const": "error" },
+        "protocol": { "const": "ta01-lab-protocol-1" },
+        "ok": { "const": false },
+        "error": { "$ref": "#/$defs/errorPayload" }
+      },
+      "additionalProperties": false
+    },
+    "workerHealthRequest": {
+      "type": "object",
+      "required": ["id", "method"],
+      "properties": {
+        "id": { "type": ["string", "number"] },
+        "method": { "const": "health" }
+      },
+      "additionalProperties": false
+    },
+    "workerEmbedRequest": {
+      "type": "object",
+      "required": ["id", "method", "texts"],
+      "properties": {
+        "id": { "type": ["string", "number"] },
+        "method": { "const": "embed" },
+        "texts": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "kind": { "enum": ["raw", "query", "passage"] },
+        "batch_size": { "type": "integer", "minimum": 1, "maximum": 128 },
+        "model": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "workerSimilarityTextRequest": {
+      "type": "object",
+      "required": ["id", "method", "a", "b"],
+      "properties": {
+        "id": { "type": ["string", "number"] },
+        "method": { "const": "similarity" },
+        "a": { "type": "string", "minLength": 1 },
+        "b": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["raw", "query", "passage"] },
+        "model": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "workerSimilarityVectorRequest": {
+      "type": "object",
+      "required": ["id", "method", "aVector", "bVector"],
+      "properties": {
+        "id": { "type": ["string", "number"] },
+        "method": { "const": "similarity" },
+        "aVector": { "type": "array", "minItems": 1, "items": { "type": "number" } },
+        "bVector": { "type": "array", "minItems": 1, "items": { "type": "number" } }
+      },
+      "additionalProperties": false
+    },
+    "workerShutdownRequest": {
+      "type": "object",
+      "required": ["id", "method"],
+      "properties": {
+        "id": { "type": ["string", "number"] },
+        "method": { "const": "shutdown" }
+      },
+      "additionalProperties": false
+    },
+    "workerRequest": {
+      "oneOf": [
+        { "$ref": "#/$defs/workerHealthRequest" },
+        { "$ref": "#/$defs/workerEmbedRequest" },
+        { "$ref": "#/$defs/workerSimilarityTextRequest" },
+        { "$ref": "#/$defs/workerSimilarityVectorRequest" },
+        { "$ref": "#/$defs/workerShutdownRequest" }
+      ]
+    },
+    "workerResponse": {
+      "oneOf": [
+        { "$ref": "#/$defs/workerHealthResponse" },
+        { "$ref": "#/$defs/workerEmbedResponse" },
+        { "$ref": "#/$defs/workerSimilarityResponse" },
+        { "$ref": "#/$defs/workerShutdownResponse" },
+        { "$ref": "#/$defs/workerErrorResponse" }
+      ]
+    },
+    "benchmarkModel": {
+      "type": "object",
+      "required": ["id", "revision", "dim", "precision", "pooling", "normalize", "query_prefix", "passage_prefix", "max_length", "provider", "file", "providers"],
+      "properties": {
+        "id": { "type": "string" },
+        "revision": { "type": "string" },
+        "dim": { "type": "integer", "minimum": 1 },
+        "precision": { "type": "string" },
+        "pooling": { "type": "string" },
+        "normalize": { "const": true },
+        "query_prefix": { "type": "string" },
+        "passage_prefix": { "type": "string" },
+        "max_length": { "type": "integer", "minimum": 1 },
+        "provider": { "type": "string" },
+        "file": { "type": "string" },
+        "modelBytes": { "type": ["integer", "null"] },
+        "tokenizerBytes": { "type": ["integer", "null"] },
+        "providers": { "type": "array", "items": { "type": "string" } },
+        "sampleNorm": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "benchmarkTransportEntry": {
+      "type": "object",
+      "properties": {
+        "skipped": { "type": "boolean" },
+        "ok": { "type": "boolean" },
+        "error": { "$ref": "#/$defs/errorPayload" }
+      },
+      "additionalProperties": true
+    },
+    "benchmarkResult": {
+      "type": "object",
+      "required": ["protocol", "schemaVersion", "generatedBy", "timestamp", "environment", "model", "meta", "timings", "memory", "transport"],
+      "properties": {
+        "protocol": { "const": "ta01-lab-protocol-1" },
+        "schemaVersion": { "const": 1 },
+        "generatedBy": { "type": "string" },
+        "timestamp": { "type": "string", "minLength": 10 },
+        "environment": {
+          "type": "object",
+          "required": ["python", "platform", "machine", "cpuCount", "pid"],
+          "properties": {
+            "python": { "type": "string" },
+            "platform": { "type": "string" },
+            "machine": { "type": "string" },
+            "cpuCount": { "type": ["integer", "null"] },
+            "pid": { "type": "integer" }
+          },
+          "additionalProperties": false
+        },
+        "model": { "$ref": "#/$defs/benchmarkModel" },
+        "meta": {
+          "type": "object",
+          "required": ["iterations", "warmup", "batchSize", "batchRuns", "batchTexts", "singleTextCount", "kind", "transports"],
+          "properties": {
+            "iterations": { "type": "integer", "minimum": 1 },
+            "warmup": { "type": "integer", "minimum": 0 },
+            "batchSize": { "type": "integer", "minimum": 1, "maximum": 128 },
+            "batchRuns": { "type": "integer", "minimum": 1 },
+            "batchTexts": { "type": "integer", "minimum": 0 },
+            "singleTextCount": { "type": "integer", "minimum": 0 },
+            "kind": { "enum": ["raw", "query", "passage"] },
+            "transports": {
+              "type": "object",
+              "required": ["worker", "http"],
+              "properties": { "worker": { "type": "boolean" }, "http": { "type": "boolean" } },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "timings": {
+          "type": "object",
+          "required": ["coldLoadMs", "backendLoadMs", "firstInferenceMs", "warmSingle", "warmBatch"],
+          "properties": {
+            "coldLoadMs": { "type": "number" },
+            "backendLoadMs": { "type": "number" },
+            "firstInferenceMs": { "type": "number" },
+            "warmSingle": { "type": "object" },
+            "warmBatch": { "type": "object" }
+          },
+          "additionalProperties": true
+        },
+        "memory": { "type": "object" },
+        "transport": {
+          "type": "object",
+          "required": ["worker", "http"],
+          "properties": {
+            "worker": { "$ref": "#/$defs/benchmarkTransportEntry" },
+            "http": { "$ref": "#/$defs/benchmarkTransportEntry" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/healthResponse" },
+    { "$ref": "#/$defs/embedRequest" },
+    { "$ref": "#/$defs/httpEmbedResponse" },
+    { "$ref": "#/$defs/similarityRequest" },
+    { "$ref": "#/$defs/httpSimilarityResponse" },
+    { "$ref": "#/$defs/httpErrorResponse" },
+    { "$ref": "#/$defs/workerRequest" },
+    { "$ref": "#/$defs/workerReadyEvent" },
+    { "$ref": "#/$defs/workerStartupErrorEvent" },
+    { "$ref": "#/$defs/workerResponse" },
+    { "$ref": "#/$defs/benchmarkResult" }
+  ]
+}

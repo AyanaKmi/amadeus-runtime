@@ -1,0 +1,27 @@
+{
+  "name": "@amadeus/embedding",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Isolated embedding provider, worker client, model identity, and local model management",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "paths.js",
+    "errors.js",
+    "identity.js",
+    "model-runtime.js",
+    "model-management.js",
+    "provider.js",
+    "worker-client.js",
+    "worker.js"
+  ],
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

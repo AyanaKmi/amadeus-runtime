@@ -1,0 +1,227 @@
+{
+  "schemaVersion": "retrieval-dataset-1",
+  "datasetId": "amadeus-e-synthetic-dataset-v1",
+  "corpusVersion": "amadeus-e-synthetic-v1",
+  "synthetic": true,
+  "description": "Small self-authored synthetic retrieval dataset for the Phase 04 E lab. Metrics on this data are regression/algorithm checks only, not production accuracy or real-user quality evidence.",
+  "sourceKind": "synthetic",
+  "sourceLayer": "L4",
+  "annotationBasis": "synthetic_handcrafted_phase04_e",
+  "hardCases": [
+    {
+      "queryId": "q03",
+      "kind": "stale_superseded_conflict",
+      "note": "A superseded cache policy contains the same identifiers and older values (60/128); active policy (300/512) must be preferred and stale doc is filtered as ineligible."
+    },
+    {
+      "queryId": "q06",
+      "kind": "identifier_camelcase_and_truncation_warning",
+      "note": "Query mixes camelCase maxChars and an uppercase warning token; evidence spans two chunks of one paragraph."
+    },
+    {
+      "queryId": "q07",
+      "kind": "multi_evidence_two_documents",
+      "note": "Requires reading runtime requirements and Node runtime notes together; graded relevance 2 and 1."
+    },
+    {
+      "queryId": "q10",
+      "kind": "cross_lingual_no_lexical_overlap",
+      "note": "Chinese query against an English document; lexical BM25 has no shared terms, so deterministic fixture vectors are not semantic and real-model behavior is reported separately."
+    },
+    {
+      "queryId": "q09",
+      "kind": "unanswerable_false_recall_probe",
+      "note": "No document answers the charging-voltage question; a dense branch may still return candidates, which is why admission is diagnostic and model answer is NOT_RUN."
+    }
+  ],
+  "queries": [
+    {
+      "id": "q01",
+      "query": "node:sqlite 要求的最低 Node.js 版本是多少？",
+      "corpusVersion": "amadeus-e-synthetic-v1",
+      "split": "dev",
+      "category": "exact_identifier",
+      "source": "synthetic_self_authored",
+      "sourceKind": "synthetic",
+      "annotated": true,
+      "answerable": true,
+      "annotationBasis": "synthetic_handcrafted_phase04_e",
+      "relevantItemIds": ["doc-node-runtime"],
+      "relevantChunkIds": ["doc-node-runtime#p1#c0"],
+      "relevanceGrades": {
+        "items": {"doc-node-runtime": 1},
+        "chunks": {"doc-node-runtime#p1#c0": 1}
+      },
+      "reason": "The node:sqlite package requires Node.js >= 22.5.0."
+    },
+    {
+      "id": "q02",
+      "query": "ERR_MODULE_NOT_FOUND 错误通常表示什么？",
+      "corpusVersion": "amadeus-e-synthetic-v1",
+      "split": "dev",
+      "category": "error_code",
+      "source": "synthetic_self_authored",
+      "sourceKind": "synthetic",
+      "annotated": true,
+      "answerable": true,
+      "annotationBasis": "synthetic_handcrafted_phase04_e",
+      "relevantItemIds": ["doc-node-runtime"],
+      "relevantChunkIds": ["doc-node-runtime#p2#c0"],
+      "relevanceGrades": {
+        "items": {"doc-node-runtime": 1},
+        "chunks": {"doc-node-runtime#p2#c0": 1}
+      },
+      "reason": "Node.js throws ERR_MODULE_NOT_FOUND when an ESM import path does not exist."
+    },
+    {
+      "id": "q03",
+      "query": "当前默认 cache.ttlSeconds 和 cache.maxEntries 是多少？",
+      "corpusVersion": "amadeus-e-synthetic-v1",
+      "split": "dev",
+      "category": "stale_conflict",
+      "source": "synthetic_self_authored",
+      "sourceKind": "synthetic",
+      "annotated": true,
+      "answerable": true,
+      "annotationBasis": "synthetic_handcrafted_phase04_e",
+      "relevantItemIds": ["doc-cache-policy"],
+      "relevantChunkIds": ["doc-cache-policy#p1#c0"],
+      "relevanceGrades": {
+        "items": {"doc-cache-policy": 1},
+        "chunks": {"doc-cache-policy#p1#c0": 1}
+      },
+      "staleDistractorIds": ["doc-cache-policy-old"],
+      "conflictItemIds": ["doc-cache-policy-old"],
+      "reason": "Active cache policy: ttlSeconds=300 and maxEntries=512; the older 60/128 policy is superseded."
+    },
+    {
+      "id": "q04",
+      "query": "文档转换 worker 支持哪些格式，xlsx 用什么解析？",
+      "corpusVersion": "amadeus-e-synthetic-v1",
+      "split": "dev",
+      "category": "natural_language_zh",
+      "source": "synthetic_self_authored",
+      "sourceKind": "synthetic",
+      "annotated": true,
+      "answerable": true,
+      "annotationBasis": "synthetic_handcrafted_phase04_e",
+      "relevantItemIds": ["doc-document-worker"],
+      "relevantChunkIds": ["doc-document-worker#p1#c0"],
+      "relevanceGrades": {
+        "items": {"doc-document-worker": 1},
+        "chunks": {"doc-document-worker#p1#c0": 1}
+      },
+      "reason": "The worker supports xlsx (openpyxl) plus optional pdf/docx/pptx via MarkItDown."
+    },
+    {
+      "id": "q05",
+      "query": "How long should I press the router reset button?",
+      "corpusVersion": "amadeus-e-synthetic-v1",
+      "split": "dev",
+      "category": "natural_language_en",
+      "source": "synthetic_self_authored",
+      "sourceKind": "synthetic",
+      "annotated": true,
+      "answerable": true,
+      "annotationBasis": "synthetic_handcrafted_phase04_e",
+      "relevantItemIds": ["doc-router-reset"],
+      "relevantChunkIds": ["doc-router-reset#p1#c0"],
+      "relevanceGrades": {
+        "items": {"doc-router-reset": 1},
+        "chunks": {"doc-router-reset#p1#c0": 1}
+      },
+      "reason": "Press the reset button for ten seconds."
+    },
+    {
+      "id": "q06",
+      "query": "document worker 的 maxChars 默认值以及截断时返回什么警告？",
+      "corpusVersion": "amadeus-e-synthetic-v1",
+      "split": "dev",
+      "category": "identifier_mixed",
+      "source": "synthetic_self_authored",
+      "sourceKind": "synthetic",
+      "annotated": true,
+      "answerable": true,
+      "annotationBasis": "synthetic_handcrafted_phase04_e",
+      "relevantItemIds": ["doc-document-worker"],
+      "relevantChunkIds": ["doc-document-worker#p2#c1", "doc-document-worker#p2#c2"],
+      "relevanceGrades": {
+        "items": {"doc-document-worker": 1},
+        "chunks": {"doc-document-worker#p2#c1": 1, "doc-document-worker#p2#c2": 1}
+      },
+      "reason": "Default maxChars is 20000; exceeding it sets OUTPUT_TRUNCATED in warnings."
+    },
+    {
+      "id": "q07",
+      "query": "minimum Python and Node.js versions for local workers",
+      "corpusVersion": "amadeus-e-synthetic-v1",
+      "split": "dev",
+      "category": "multi_evidence",
+      "source": "synthetic_self_authored",
+      "sourceKind": "synthetic",
+      "annotated": true,
+      "answerable": true,
+      "annotationBasis": "synthetic_handcrafted_phase04_e",
+      "relevantItemIds": ["doc-runtime-requirements", "doc-node-runtime"],
+      "relevantChunkIds": ["doc-runtime-requirements#p1#c0", "doc-node-runtime#p1#c0"],
+      "relevanceGrades": {
+        "items": {"doc-runtime-requirements": 2, "doc-node-runtime": 1},
+        "chunks": {"doc-runtime-requirements#p1#c0": 2, "doc-node-runtime#p1#c0": 1}
+      },
+      "reason": "Python >= 3.11 for local Python workers and Node.js >= 22.5.0 for node:sqlite."
+    },
+    {
+      "id": "q08",
+      "query": "検索インデックスの出典情報には何が含まれますか？",
+      "corpusVersion": "amadeus-e-synthetic-v1",
+      "split": "dev",
+      "category": "mixed_script_ja",
+      "source": "synthetic_self_authored",
+      "sourceKind": "synthetic",
+      "annotated": true,
+      "answerable": true,
+      "annotationBasis": "synthetic_handcrafted_phase04_e",
+      "relevantItemIds": ["doc-mixed-language"],
+      "relevantChunkIds": ["doc-mixed-language#p2#c0"],
+      "relevanceGrades": {
+        "items": {"doc-mixed-language": 1},
+        "chunks": {"doc-mixed-language#p2#c0": 1}
+      },
+      "reason": "Source metadata includes docId, paragraphId, charStart and charEnd."
+    },
+    {
+      "id": "q09",
+      "query": "What is the maximum battery charging voltage of the Lumen Harbor game console?",
+      "corpusVersion": "amadeus-e-synthetic-v1",
+      "split": "dev",
+      "category": "unanswerable",
+      "source": "synthetic_self_authored",
+      "sourceKind": "synthetic",
+      "annotated": true,
+      "answerable": false,
+      "annotationBasis": "synthetic_handcrafted_phase04_e",
+      "relevantItemIds": [],
+      "relevantChunkIds": [],
+      "reason": "No synthetic document mentions the Lumen Harbor game console or charging voltage."
+    },
+    {
+      "id": "q10",
+      "query": "路由器复位密码需要按住复位按钮多久？",
+      "corpusVersion": "amadeus-e-synthetic-v1",
+      "split": "dev",
+      "category": "cross_lingual",
+      "source": "synthetic_self_authored",
+      "sourceKind": "synthetic",
+      "annotated": true,
+      "answerable": true,
+      "annotationBasis": "synthetic_handcrafted_phase04_e",
+      "relevantItemIds": ["doc-router-reset"],
+      "relevantChunkIds": ["doc-router-reset#p1#c0"],
+      "relevanceGrades": {
+        "items": {"doc-router-reset": 1},
+        "chunks": {"doc-router-reset#p1#c0": 1}
+      },
+      "reason": "Chinese query asks how long to hold the reset button; the answer is in English ('ten seconds')."
+    }
+  ]
+}

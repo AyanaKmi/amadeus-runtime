@@ -1,0 +1,57 @@
+/* ── 原文视图：结构化 / 全部字段 / 原始 JSON ───────────────────────────────
+   三个视图共用共享 JSON 视图节点表；样式只负责分层与密度，
+   不隐藏任何字段——折叠是交互状态，不是数据裁剪。 */
+.am-raw { display:grid; gap:var(--am-space-2); min-width:0; }
+.am-raw-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--am-space-2); }
+.am-raw-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.am-raw-actions input[type='search'] { min-width:200px; }
+.am-raw-notice { margin:0; padding:6px 10px; border-radius:var(--am-radius-sm); background:var(--am-color-success-soft); color:var(--am-color-success); font-size:var(--am-font-size-micro); }
+.am-raw-facts { display:flex; flex-wrap:wrap; align-items:center; gap:var(--am-space-2); margin:0; color:var(--am-color-text-secondary); font-size:var(--am-font-size-micro); font-variant-numeric:tabular-nums; }
+
+/* 语义分区：标题栏承载「分组名 + 字段数 + 原文字段区间」，后者让分组换位之后仍可对照。 */
+.am-raw-group { display:grid; gap:var(--am-space-2); padding:var(--am-space-3); border:1px solid var(--am-color-border); border-radius:var(--am-radius-md); background:var(--am-color-surface); min-width:0; }
+.am-raw-group[data-raw-group='other'] { border-style:dashed; border-color:var(--am-color-warning); background:var(--am-color-warning-soft); }
+.am-raw-group-head { display:flex; flex-wrap:wrap; align-items:center; gap:var(--am-space-2); }
+.am-raw-group-head h3 { margin:0; font-size:var(--am-font-size-title); }
+.am-raw-group-toggle { display:flex; align-items:center; gap:4px; padding:0; border:0; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.am-raw-group-toggle:hover h3 { color:var(--am-color-accent); }
+.am-raw-group-hint { color:var(--am-color-text-secondary); font-size:var(--am-font-size-micro); }
+.am-raw-group-size { margin-inline-start:auto; color:var(--am-color-text-muted); font-size:var(--am-font-size-micro); font-variant-numeric:tabular-nums; }
+.am-raw-fields { display:grid; gap:6px; min-width:0; }
+
+/* 顶层字段：一行头 + 缩进子项。头永远可见，所以折叠状态下也读得到字段名与摘要。 */
+.am-raw-field { display:grid; gap:2px; min-width:0; }
+.am-raw-field-head { display:flex; align-items:baseline; gap:var(--am-space-2); min-width:0; padding:2px 0; }
+.am-raw-children { display:grid; gap:1px; padding-inline-start:18px; border-inline-start:1px solid var(--am-color-border); }
+.am-raw-line { display:flex; align-items:baseline; gap:var(--am-space-2); min-width:0; padding:1px 4px; border-radius:var(--am-radius-sm); }
+.am-raw-line:hover { background:var(--am-color-surface-hover); }
+.am-raw-line[data-raw-match='true'] { background:var(--am-color-accent-soft); }
+.am-raw-tree { display:grid; gap:1px; max-height:min(70vh,720px); overflow:auto; border:1px solid var(--am-color-border); border-radius:var(--am-radius-sm); padding:6px 4px; font:var(--am-font-size-small)/1.6 ui-monospace,'Cascadia Mono',Consolas,monospace; }
+
+.am-raw-key { flex:none; color:var(--am-color-text-primary); font-weight:600; overflow-wrap:anywhere; }
+.am-raw-preview, .am-raw-value { min-width:0; color:var(--am-color-text-secondary); font-family:ui-monospace,'Cascadia Mono',Consolas,monospace; font-size:var(--am-font-size-micro); overflow-wrap:anywhere; white-space:pre-wrap; }
+.am-raw-value[data-kind='null'] { color:var(--am-color-text-muted); font-style:italic; }
+.am-raw-value[data-kind='number'], .am-raw-value[data-kind='boolean'] { color:var(--am-color-accent); }
+.am-raw-size { flex:none; color:var(--am-color-text-muted); font-size:var(--am-font-size-micro); font-variant-numeric:tabular-nums; }
+.am-raw-caret { flex:none; width:12px; color:var(--am-color-text-muted); }
+.am-raw-toggle { display:flex; align-items:baseline; gap:var(--am-space-2); flex:1; min-width:0; padding:0; border:0; background:transparent; color:inherit; font:inherit; text-align:start; cursor:pointer; }
+.am-raw-copy { flex:none; margin-inline-start:auto; padding:0 6px; border:1px solid transparent; border-radius:4px; background:transparent; color:var(--am-color-text-muted); font:inherit; font-size:var(--am-font-size-micro); cursor:pointer; }
+.am-raw-line:hover .am-raw-copy, .am-raw-copy:focus-visible { border-color:var(--am-color-border); color:var(--am-color-accent); }
+.am-raw-more { justify-self:start; margin:4px 0; padding:2px 8px; border:1px dashed var(--am-color-border-strong,var(--am-color-border)); border-radius:4px; background:transparent; color:var(--am-color-text-secondary); font:inherit; font-size:var(--am-font-size-micro); cursor:pointer; }
+.am-raw-text { margin:0; padding:var(--am-space-3); max-height:min(70vh,720px); overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; border:1px solid var(--am-color-border); border-radius:var(--am-radius-sm); font:var(--am-font-size-micro)/1.6 ui-monospace,'Cascadia Mono',Consolas,monospace; }
+
+/* JsonReader 展开后的节点列表：与原文视图同一套密度，但在「来源事实」卡片里更紧凑。 */
+.am-json-tree { display:grid; gap:1px; max-height:360px; overflow:auto; font:var(--am-font-size-micro)/1.55 ui-monospace,'Cascadia Mono',Consolas,monospace; }
+.am-json-line { display:flex; align-items:baseline; gap:6px; min-width:0; }
+.am-json-key { flex:none; color:var(--am-color-text-primary); font-weight:600; overflow-wrap:anywhere; }
+.am-json-colon { color:var(--am-color-text-muted); }
+.am-json-value { min-width:0; color:var(--am-color-text-secondary); overflow-wrap:anywhere; white-space:pre-wrap; }
+.am-json-value[data-kind='null'] { color:var(--am-color-text-muted); font-style:italic; }
+.am-json-meta { flex:none; color:var(--am-color-text-muted); font-size:var(--am-font-size-micro); }
+.am-json-hits { margin:var(--am-space-1) 0 0; color:var(--am-color-text-secondary); font-size:var(--am-font-size-micro); }
+
+@container (max-width:680px) {
+  .am-raw-group-size { margin-inline-start:0; }
+  .am-raw-head { align-items:flex-start; }
+  .am-raw-actions input[type='search'] { min-width:100%; }
+}

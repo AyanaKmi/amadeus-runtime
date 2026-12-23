@@ -1,0 +1,6 @@
+# Python 3.10-3.14 (verified on Python 3.13.5)
+# markitdown-mcp latest is a prerelease; pin explicitly without --pre so pip
+# does not select prerelease transitive packages.
+markitdown==0.1.10
+mcp==2.3.0
+markitdown-mcp==0.0.1a9

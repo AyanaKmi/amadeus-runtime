@@ -1,0 +1,159 @@
+/* Rules demo page: read-only public pure-rule examples.
+   Uses existing --am-* tokens and shared .am-* classes only. */
+
+.rd { display: grid; gap: var(--am-space-3); min-width: 0; overflow-wrap: anywhere; }
+
+.rd-boundary {
+  margin: 0;
+  padding: 8px 11px;
+  border: 1px solid var(--am-color-accent-border);
+  border-inline-start: 3px solid var(--am-color-accent);
+  border-radius: var(--am-radius-sm);
+  background: var(--am-color-accent-soft);
+  color: var(--am-color-text-primary);
+  font-size: var(--am-font-size-micro);
+  line-height: 1.6;
+}
+.rd-boundary strong { font-weight: 700; }
+
+.rd-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.rd-tab {
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--am-color-border);
+  border-radius: 999px;
+  background: var(--am-color-surface);
+  color: var(--am-color-text-secondary);
+  font: 600 var(--am-font-size-micro) / 1.4 var(--am-font-ui);
+  cursor: pointer;
+}
+.rd-tab:hover { border-color: var(--am-color-accent-border); color: var(--am-color-text-primary); }
+.rd-tab:focus-visible { outline: 2px solid var(--am-color-accent); outline-offset: 2px; }
+.rd-tab.is-active {
+  border-color: var(--am-color-accent-border);
+  background: var(--am-color-accent-soft);
+  color: var(--am-color-accent);
+}
+
+.rd-panel { display: grid; gap: var(--am-space-3); min-width: 0; }
+.rd-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 14px;
+  min-width: 0;
+}
+.rd-head > div { min-width: 0; flex: 1 1 320px; }
+.rd-source {
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: 3px 7px;
+  border: 1px solid var(--am-color-border);
+  border-radius: 5px;
+  background: var(--am-color-surface-subtle);
+  color: var(--am-color-text-secondary);
+  font: 12px/1.5 var(--am-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.rd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--am-space-3);
+  align-items: start;
+  min-width: 0;
+}
+.rd-case { display: grid; gap: 9px; min-width: 0; }
+.rd-case-title {
+  margin: 0;
+  color: var(--am-color-text-primary);
+  font-size: var(--am-font-size-small);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.rd-case-body { display: grid; gap: 10px; min-width: 0; }
+.rd-block { min-width: 0; }
+.rd-block h4 {
+  margin: 0 0 4px;
+  color: var(--am-color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .03em;
+}
+.rd-input-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.rd-input-list li {
+  padding: 5px 8px;
+  border: 1px solid var(--am-color-border);
+  border-radius: 5px;
+  background: var(--am-color-surface-subtle);
+  color: var(--am-color-text-secondary);
+  font: 12px/1.55 var(--am-font-mono);
+  overflow-wrap: anywhere;
+}
+.rd-result-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+.rd-result-list dt {
+  color: var(--am-color-text-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.rd-result-list dd { margin: 0 0 4px; min-width: 0; }
+.rd-step-pill {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 2px 7px;
+  white-space: normal;
+  line-height: 1.45;
+  font-family: var(--am-font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.rd-case-note {
+  margin: 0;
+  padding-top: 7px;
+  border-top: 1px solid var(--am-color-border);
+  color: var(--am-color-text-secondary);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.rd-foot {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px dashed var(--am-color-border);
+  border-radius: var(--am-radius-sm);
+  background: var(--am-color-surface-subtle);
+  color: var(--am-color-text-secondary);
+  font-size: var(--am-font-size-micro);
+  line-height: 1.65;
+}
+.rd-foot code {
+  padding: 0 3px;
+  border: 1px solid var(--am-color-border);
+  border-radius: 4px;
+  background: var(--am-color-surface);
+  font-family: var(--am-font-mono);
+  font-size: 12px;
+}
+
+@media (max-width: 800px) {
+  .rd-source { flex-basis: 100%; }
+  .rd-step-pill { font-size: 11.5px; }
+}

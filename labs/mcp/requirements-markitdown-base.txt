@@ -1,0 +1,3 @@
+# Base MarkItDown only (core dependencies, no format extras), used to separate
+# built-in support from optional extras in the Phase 03-D capability matrix.
+markitdown==0.1.10

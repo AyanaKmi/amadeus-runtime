@@ -1,0 +1,271 @@
+/* Knowledge page — synthetic corpus facts strip, citation locators and
+   retrieval evidence instances. Consumes only existing --am-* semantic tokens;
+   every selector is scoped under .am-console-page.kb. */
+
+.am-console-page.kb .kb-scope { margin: 0; }
+
+.am-console-page.kb .kb-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  gap: var(--am-space-3);
+  align-items: start;
+  min-width: 0;
+}
+
+.am-console-page.kb .kb-docs,
+.am-console-page.kb .kb-evidence {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: var(--am-space-3);
+  min-width: 0;
+}
+
+.am-console-page.kb .kb-docs .am-panel-header,
+.am-console-page.kb .kb-evidence .am-panel-header {
+  margin-bottom: 0;
+  padding-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.am-console-page.kb .kb-docs .am-panel-desc,
+.am-console-page.kb .kb-evidence .am-panel-desc {
+  font-size: var(--am-font-size-micro);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.am-console-page.kb .kb-ask-link {
+  flex: none;
+  align-self: center;
+  color: var(--am-color-accent);
+  font-size: var(--am-font-size-micro);
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.am-console-page.kb .kb-ask-link:hover { text-decoration: underline; }
+.am-console-page.kb .kb-ask-link:focus-visible {
+  outline: 2px solid var(--am-color-accent);
+  outline-offset: 2px;
+}
+
+/* ── Documents (left column): title / locator / tags / readable body ──── */
+.am-console-page.kb .kb-doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.am-console-page.kb .kb-doc {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 0;
+  border-inline-start: 2px solid var(--am-color-border-strong);
+  border-radius: 0 var(--am-radius-sm) var(--am-radius-sm) 0;
+  background: var(--am-color-surface-subtle);
+  overflow-wrap: anywhere;
+}
+.am-console-page.kb .kb-doc-head {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.am-console-page.kb .kb-doc-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 8px;
+  min-width: 0;
+}
+.am-console-page.kb .kb-doc-title-row h3 {
+  margin: 0;
+  font-size: var(--am-font-size-small);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.am-console-page.kb .kb-doc-id {
+  flex: none;
+  color: var(--am-color-accent);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.am-console-page.kb .kb-doc-locator {
+  margin: 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.am-console-page.kb .kb-doc-locator code {
+  color: var(--am-color-text-primary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.am-console-page.kb .kb-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.am-console-page.kb .kb-tag.am-chip {
+  max-width: none;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.am-console-page.kb .kb-doc-text {
+  margin: 0;
+  color: var(--am-color-text-primary);
+  font-size: var(--am-font-size-micro);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.am-console-page.kb .kb-doc-raw { margin: 0; min-width: 0; }
+.am-console-page.kb .kb-doc-raw > summary {
+  color: var(--am-color-text-secondary);
+  font-size: var(--am-font-size-micro);
+  line-height: 1.5;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.am-console-page.kb .kb-doc-raw > summary:hover { color: var(--am-color-accent); }
+.am-console-page.kb .kb-doc-raw > summary:focus-visible {
+  outline: 2px solid var(--am-color-accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.am-console-page.kb .kb-doc-raw[open] > summary { margin-bottom: 6px; }
+
+/* ── Evidence instances (right column): run / query / corpus / hits ───── */
+.am-console-page.kb .kb-evidence-list {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.am-console-page.kb .kb-evidence-item {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 0;
+  border-inline-start: 2px solid var(--am-color-accent-border);
+  border-radius: 0 var(--am-radius-sm) var(--am-radius-sm) 0;
+  background: var(--am-color-surface-subtle);
+  overflow-wrap: anywhere;
+}
+.am-console-page.kb .kb-evidence-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 8px;
+  min-width: 0;
+}
+.am-console-page.kb .kb-evidence-run { min-width: 0; }
+.am-console-page.kb .kb-evidence-run strong {
+  display: block;
+  font-size: var(--am-font-size-micro);
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.am-console-page.kb .kb-evidence-run p {
+  margin: 2px 0 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.am-console-page.kb .kb-evidence-summary {
+  margin: 0;
+  color: var(--am-color-text-secondary);
+  font-size: var(--am-font-size-micro);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.am-console-page.kb .kb-evidence-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 10px;
+  margin: 0;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.am-console-page.kb .kb-evidence-meta dt {
+  flex: none;
+  padding: 0 4px;
+  border: 1px solid var(--am-color-border);
+  border-radius: 4px;
+  background: var(--am-color-surface-secondary);
+  color: var(--am-color-text-muted);
+  font-family: var(--am-font-mono);
+  font-size: 11px;
+}
+.am-console-page.kb .kb-evidence-meta dd {
+  margin: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--am-color-text-primary);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Keep hit text and its source locator readable inside the evidence column. */
+.am-console-page.kb .kb-evidence-item .am-evidence-hits { min-width: 0; }
+.am-console-page.kb .kb-evidence-item .am-evidence-hit-text {
+  color: var(--am-color-text-primary);
+  font-size: var(--am-font-size-micro);
+  line-height: 1.6;
+}
+.am-console-page.kb .kb-evidence-item .am-evidence-hit-source {
+  color: var(--am-color-text-secondary);
+}
+
+.am-console-page.kb .kb-evidence-link {
+  justify-self: start;
+  color: var(--am-color-accent);
+  font-size: var(--am-font-size-micro);
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.am-console-page.kb .kb-evidence-link:hover { text-decoration: underline; }
+.am-console-page.kb .kb-evidence-link:focus-visible {
+  outline: 2px solid var(--am-color-accent);
+  outline-offset: 2px;
+}
+
+.am-console-page.kb .kb-evidence-empty {
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px dashed var(--am-color-border-strong);
+  border-radius: var(--am-radius-sm);
+  background: var(--am-color-surface-secondary);
+  color: var(--am-color-text-secondary);
+  font-size: var(--am-font-size-micro);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ── Narrow layout: single column with wrapping long IDs / Chinese text ── */
+@media (max-width: 980px) {
+  .am-console-page.kb .kb-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .am-console-page.kb .kb-docs,
+  .am-console-page.kb .kb-evidence { padding: var(--am-space-3); }
+  .am-console-page.kb .kb-evidence-head { flex-wrap: wrap; }
+  .am-console-page.kb .kb-doc-title-row { align-items: flex-start; }
+  .am-console-page.kb .kb-ask-link { align-self: flex-start; }
+}

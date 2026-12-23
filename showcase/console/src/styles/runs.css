@@ -1,0 +1,483 @@
+/* Run Explorer — read-only execution evidence additions.
+   Timeline + selected-node inspector layout, scoped under .am-rx / .am-rx-*;
+   reuses --am-* semantic tokens and shared .am-tl / .am-evidence / .am-json. */
+
+/* ── Scope / boundary strip fallback ─────────────────────────────────────
+   :where() keeps these zero-specificity so shared .am-scope-strip rules win
+   when present; the block keeps the page readable on the frozen baseline. */
+:where(.am-rx .am-rx-note) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 11px;
+  border: 1px solid var(--am-color-border);
+  border-inline-start: 3px solid var(--am-color-border-strong);
+  border-radius: var(--am-radius-sm);
+  background: var(--am-color-surface-secondary);
+  color: var(--am-color-text-secondary);
+  font-size: var(--am-font-size-micro);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+:where(.am-rx .am-rx-note[data-mode='local-runtime']) {
+  border-inline-start-color: var(--am-color-accent);
+  border-color: var(--am-color-accent-border);
+  background: var(--am-color-accent-soft);
+  color: var(--am-color-text-primary);
+}
+:where(.am-rx .am-rx-note[data-mode='demo']) {
+  border-inline-start-color: var(--am-color-warning);
+  border-color: color-mix(in srgb, var(--am-color-warning) 30%, var(--am-color-border));
+  background: var(--am-color-warning-soft);
+  color: var(--am-color-text-primary);
+}
+:where(.am-rx .am-rx-note .am-scope-label) {
+  flex: none;
+  color: var(--am-color-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .03em;
+}
+:where(.am-rx .am-rx-note[data-mode='demo'] .am-scope-label) { color: var(--am-color-warning); }
+:where(.am-rx .am-rx-note .am-scope-item) { min-width: 0; overflow-wrap: anywhere; }
+:where(.am-rx .am-rx-note .am-scope-item + .am-scope-item::before) {
+  content: '·';
+  margin-inline-end: 6px;
+  color: var(--am-color-text-muted);
+}
+
+/* ── Desktop: sticky run list and sticky detail header ─────────────────── */
+@media (min-width: 981px) {
+  .am-rx .am-rx-list {
+    position: sticky;
+    top: 12px;
+    align-self: start;
+    max-height: calc(100dvh - var(--am-topbar-h) - 24px);
+    overflow: auto;
+  }
+  .am-rx .am-rx-panel .am-rx-detail-head {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    margin: calc(var(--am-space-4) * -1) calc(var(--am-space-4) * -1) 0;
+    padding: var(--am-space-3) var(--am-space-4);
+    border-radius: calc(var(--am-radius-md) - 1px) calc(var(--am-radius-md) - 1px) 0 0;
+    background: var(--am-color-surface);
+    box-shadow: 0 8px 14px -12px rgb(15 23 42 / .28);
+  }
+  .am-rx .am-rx-panel .am-tl-node,
+  .am-rx .am-rx-panel .am-rx-block,
+  .am-rx .am-rx-panel .am-rx-workbench,
+  .am-rx .am-rx-panel .am-evidence-hit {
+    scroll-margin-top: 96px;
+  }
+}
+
+/* ── Timeline + selected-node inspector workbench ──────────────────────── */
+.am-rx .am-rx-timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-width: 0;
+}
+.am-rx .am-rx-timeline-head .am-rx-subhead { margin: 0; }
+.am-rx .am-rx-timeline-hint { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+
+.am-rx .am-rx-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(300px, .95fr);
+  align-items: start;
+  gap: var(--am-space-3);
+  min-width: 0;
+}
+
+/* Desktop two-column workbench: keep the selected-node inspector beside the
+   timeline while scrolling long runs; tall details scroll inside the panel so
+   the timeline stays visible and the page itself does not jump on selection. */
+@media (min-width: 1201px) {
+  .am-rx .am-rx-panel .am-rx-inspector {
+    position: sticky;
+    top: calc(var(--am-rx-detail-head-h, 88px) + 10px);
+    align-self: start;
+    max-height: var(--am-rx-inspector-max-h, calc(100dvh - var(--am-topbar-h) - var(--am-rx-detail-head-h, 88px) - 22px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+.am-rx .am-rx-timeline-pane {
+  min-width: 0;
+  border: 1px solid var(--am-color-border);
+  border-radius: var(--am-radius-sm);
+  background: var(--am-color-surface);
+}
+.am-rx .am-rx-timeline-pane .am-tl { min-width: 0; }
+.am-rx .am-rx-timeline-pane .am-tl-node {
+  padding: 11px 12px 11px 13px;
+  border-bottom: 1px solid var(--am-color-border);
+  transition: background .12s, box-shadow .12s;
+}
+.am-rx .am-rx-timeline-pane .am-tl-node:last-child { border-bottom-color: transparent; }
+.am-rx .am-rx-timeline-pane .am-tl-node:hover:not(.is-selected) {
+  background: color-mix(in srgb, var(--am-color-surface-hover) 55%, var(--am-color-surface));
+}
+.am-rx .am-rx-timeline-pane .am-tl-label { white-space: normal; overflow-wrap: anywhere; }
+
+/* Selected node: ring + thick edge + explicit text marker (not color alone).
+   Reserve the marker width on every row so selecting a node never changes
+   timeline height or makes scroll anchoring jump the page. */
+.am-rx .am-rx-timeline-pane .am-tl-head::after {
+  content: '已选中';
+  order: 99;
+  flex: none;
+  margin-inline-start: 2px;
+  padding: 1px 6px;
+  border: 1px solid var(--am-color-accent);
+  border-radius: 999px;
+  background: var(--am-color-accent-soft);
+  color: var(--am-color-accent);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  visibility: hidden;
+}
+.am-rx .am-tl-node.is-selected,
+.am-rx .am-tl-node[data-selected='true'] {
+  position: relative;
+  z-index: 1;
+  background: color-mix(in srgb, var(--am-color-accent) 8%, var(--am-color-surface));
+  box-shadow: inset 4px 0 0 0 var(--am-color-accent), inset 0 0 0 2px var(--am-color-accent);
+  border-radius: var(--am-radius-sm);
+}
+.am-rx .am-tl-node.is-selected .am-tl-head::after,
+.am-rx .am-tl-node[data-selected='true'] .am-tl-head::after {
+  visibility: visible;
+}
+
+/* Inspector: lighter block model (no nested card inside card). */
+.am-rx .am-rx-inspector {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-width: 0;
+  padding: var(--am-space-3);
+  border: 1px solid var(--am-color-border);
+  border-inline-start: 3px solid var(--am-color-accent);
+  border-radius: var(--am-radius-sm);
+  background: var(--am-color-surface-subtle);
+}
+.am-rx .am-rx-inspector-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.am-rx .am-rx-inspector-title { min-width: 0; }
+.am-rx .am-rx-inspector-title h3 {
+  margin: 2px 0 0;
+  color: var(--am-color-text-primary);
+  font-size: var(--am-font-size-panel-title);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.am-rx .am-rx-inspector-meta {
+  margin: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.am-rx .am-rx-inspector-meta code { font-size: 12px; overflow-wrap: anywhere; }
+.am-rx .am-rx-inspector-summary {
+  margin: 0;
+  color: var(--am-color-text-primary);
+  font-size: var(--am-font-size-small);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.am-rx .am-rx-inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+  min-width: 0;
+  padding-top: 7px;
+  border-top: 1px dashed var(--am-color-border);
+}
+.am-rx .am-rx-inspector-actions .am-rx-link {
+  font-size: var(--am-font-size-micro);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.am-rx .am-rx-textlink {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--am-color-accent);
+  font: inherit;
+  font-size: var(--am-font-size-micro);
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: start;
+  cursor: pointer;
+}
+.am-rx .am-rx-textlink:hover { text-decoration: underline; }
+.am-rx .am-rx-textlink:focus-visible {
+  outline: 2px solid var(--am-color-accent);
+  outline-offset: 2px;
+}
+
+.am-rx .am-rx-inspector-alert {
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--am-color-danger) 28%, var(--am-color-border));
+  border-inline-start: 3px solid var(--am-color-danger);
+  border-radius: var(--am-radius-sm);
+  background: var(--am-color-danger-soft);
+  color: var(--am-color-danger);
+  font-size: var(--am-font-size-micro);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.am-rx .am-rx-inspector-alert strong { font-weight: 700; }
+.am-rx .am-rx-inspector-alert-meta { opacity: .86; }
+
+.am-rx .am-rx-inspector-block {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--am-color-border);
+}
+.am-rx .am-rx-inspector-label {
+  margin: 0;
+  color: var(--am-color-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.45;
+}
+.am-rx .am-rx-inspector-value {
+  margin: 0;
+  color: var(--am-color-text-primary);
+  font-size: var(--am-font-size-micro);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.am-rx .am-rx-inspector-value code {
+  font-family: var(--am-font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.am-rx .am-rx-inspector-fact-line {
+  display: block;
+  color: var(--am-color-text-secondary);
+  font-size: var(--am-font-size-micro);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.am-rx .am-rx-inspector-note { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+
+.am-rx .am-rx-inspector .am-evidence-hits { margin-top: 2px; }
+.am-rx .am-rx-inspector .am-evidence-hit { background: var(--am-color-surface); }
+.am-rx .am-rx-inspector .am-evidence-hit-terms { margin-top: 1px; }
+
+.am-rx .am-rx-inspector-raw {
+  min-width: 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--am-color-border);
+}
+.am-rx .am-rx-inspector-raw > .am-json {
+  min-width: 0;
+  margin: 0;
+  color: var(--am-color-text-secondary);
+  font-size: var(--am-font-size-micro);
+  line-height: 1.55;
+}
+.am-rx .am-rx-inspector-raw > .am-json > summary {
+  color: var(--am-color-accent);
+  font-weight: 600;
+  line-height: 1.5;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.am-rx .am-rx-inspector-raw > .am-json > summary:focus-visible {
+  outline: 2px solid var(--am-color-accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.am-rx .am-rx-inspector-raw > .am-json > label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+.am-rx .am-rx-inspector-raw > .am-json > label input { flex: 1 1 160px; max-width: 100%; }
+.am-rx .am-rx-inspector-raw > .am-json > pre {
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--am-color-border);
+  border-radius: var(--am-radius-sm);
+  background: var(--am-color-surface);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.am-rx .am-rx-inspector-raw .am-json-tree { max-height: 260px; margin-top: 6px; }
+
+/* In-page Prompt preview anchor (jump without changing the route). */
+.am-rx .am-rx-prompt { scroll-margin-top: 96px; }
+.am-rx .am-rx-prompt:focus { outline: 2px solid var(--am-color-accent); outline-offset: 2px; }
+
+/* ── Evidence summary / termination / Prompt preview ───────────────────── */
+.am-rx-fact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 6px var(--am-space-3);
+  margin: 0;
+}
+.am-rx-fact-grid > div { min-width: 0; }
+.am-rx-fact-grid dt {
+  color: var(--am-color-text-muted);
+  font-size: var(--am-font-size-micro);
+  font-weight: 600;
+}
+.am-rx-fact-grid dd {
+  margin: 2px 0 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.am-rx-termination-rows { display: grid; gap: 4px; margin: 0; }
+.am-rx-termination-rows > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  min-width: 0;
+}
+.am-rx-termination-rows dt {
+  flex: none;
+  color: var(--am-color-text-muted);
+  font-size: var(--am-font-size-micro);
+  font-weight: 600;
+}
+.am-rx-termination-rows dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.am-rx-prompt-note {
+  margin: 0 0 6px;
+  color: var(--am-color-text-secondary);
+  font-size: var(--am-font-size-micro);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.am-rx-prompt-layer-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.am-rx-prompt-layer-index {
+  color: var(--am-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.am-rx-prompt-layer-title { font-weight: 600; overflow-wrap: anywhere; }
+.am-rx-prompt-text {
+  margin: 6px 0 0;
+  padding: var(--am-space-2) var(--am-space-3);
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--am-color-border);
+  border-radius: var(--am-radius-sm);
+  background: var(--am-color-surface-subtle);
+  color: var(--am-color-text-secondary);
+  font: var(--am-font-size-micro) / 1.55 var(--am-font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.am-rx-prompt-tools {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--am-color-text-secondary);
+  font-size: var(--am-font-size-micro);
+  overflow-wrap: anywhere;
+}
+
+.am-tl-fact-line {
+  display: block;
+  color: var(--am-color-text-secondary);
+  font-size: var(--am-font-size-micro);
+  overflow-wrap: anywhere;
+}
+.am-tl-fact-line + .am-tl-fact-line { margin-top: 2px; }
+
+.am-rx-token-origin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border: 1px solid var(--am-color-border);
+  border-radius: 999px;
+  background: var(--am-color-surface-subtle);
+  color: var(--am-color-text-secondary);
+  font-size: var(--am-font-size-micro);
+  white-space: nowrap;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 1200px) {
+  .am-rx .am-rx-workbench { grid-template-columns: minmax(0, 1fr); }
+  /* Stacked layout: keep both panes on screen with local scrolling; selecting
+     a lower timeline node updates the visible inspector without moving #main. */
+  .am-rx .am-rx-timeline-pane,
+  .am-rx .am-rx-inspector {
+    max-height: min(30vh, 300px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .am-rx .am-rx-inspector {
+    position: static;
+  }
+}
+
+@media (max-width: 980px) {
+  .am-rx .am-rx-detail-head { border-radius: 0; }
+}
+
+@media (max-width: 640px) {
+  .am-rx-fact-grid { grid-template-columns: minmax(0, 1fr); }
+  .am-rx .am-rx-detail-actions { flex-wrap: wrap; }
+  .am-rx .am-rx-panel { min-width: 0; }
+  .am-rx .am-rx-inspector { padding: 10px; }
+  .am-rx .am-rx-text,
+  .am-rx .am-rx-raw,
+  .am-rx .am-rx-item-title {
+    overflow-wrap: anywhere;
+  }
+}

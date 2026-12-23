@@ -1,0 +1,138 @@
+/* Amadeus Runtime Web Console — semantic tokens.
+   Public semantic token baseline (UI Baseline v1.1), scoped for the public am-console host class. */
+/* Global semantic contract — Amadeus UI Baseline v1.1 (2026-11-06).
+   Legacy aliases are a temporary consumer adapter; new code uses --am-color-* / --am-space-* / --am-radius-*. */
+html body.am-console {
+  color-scheme: light;
+  /* 颜色：专业桌面软件冷钛灰壳层 + 工程钴蓝主色 + 精密 1px 冷钢边框 */
+  --am-color-bg:#f5f7fb; --am-color-canvas:var(--am-color-bg);
+  --am-color-surface:#fff; --am-color-surface-secondary:#f1f5f9; --am-color-soft:var(--am-color-surface-secondary);
+  --am-color-rail:#eff3f8;
+  --am-color-surface-subtle:#f8fafc; --am-color-surface-hover:#e8eef6;
+  --am-color-text-primary:#0f172a; --am-color-text:var(--am-color-text-primary);
+  --am-color-text-secondary:#475569; --am-color-text-muted:#64748b;
+  --am-color-border:#dce3ee; --am-color-border-strong:#94a3b8;
+  --am-color-accent:var(--am-accent-choice,#2453c6); --am-color-on-accent:#fff;
+  --am-color-accent-hover:color-mix(in srgb,var(--am-color-accent),black 12%);
+  --am-color-accent-soft:color-mix(in srgb,var(--am-color-accent) 10%,var(--am-color-surface));
+  --am-color-accent-border:color-mix(in srgb,var(--am-color-accent) 28%,var(--am-color-border));
+  --am-color-success:#0d7a52; --am-color-success-soft:#e6f7f0;
+  --am-color-warning:#b45309; --am-color-warning-soft:#fef3c7;
+  --am-color-danger:#be123c; --am-color-danger-soft:#ffe4e6;
+  --am-color-running:#1d4ed8; --am-color-running-soft:#e8effd;
+  --am-color-overlay:rgb(15 23 42 / .42);
+
+  /* 字体方案 C：DM Sans + 苹方 / 鸿蒙黑 / 微软雅黑 + JetBrains Mono；等宽数字对齐 */
+  --am-font-ui:var(--am-font-family,"DM Sans","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Segoe UI",sans-serif);
+  --am-font-mono:"JetBrains Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+  --am-font-mult:1;
+  /* v1.6：整体上调半档（正文 15→15.5、小字 12.5→13），信息卡另在页面内放大；
+     字号档（100/110/120）继续在 --am-font-mult 上乘。 */
+  --am-font-size:calc(15.5px * var(--am-font-mult)); --am-line-height:1.5;
+  --am-font-size-micro:calc(13px * var(--am-font-mult)); --am-font-size-small:calc(14.5px * var(--am-font-mult)); --am-font-size-nav:calc(14.5px * var(--am-font-mult));
+  --am-font-size-body:var(--am-font-size); --am-font-size-title:calc(16.5px * var(--am-font-mult));
+  --am-font-size-heading:calc(18.5px * var(--am-font-mult)); --am-font-size-page:calc(25px * var(--am-font-mult));
+  --am-font-size-panel-title:calc(15.5px * var(--am-font-mult)); --am-font-size-metric:calc(30px * var(--am-font-mult));
+
+  /* 间距：4px 基；3 档及以后随 --am-space-unit 缩放 */
+  --am-space-1:4px; --am-space-2:8px; --am-space-3:var(--am-space-unit,12px);
+  --am-space-4:calc(var(--am-space-unit,12px) * 1.166667);
+  --am-space-5:calc(var(--am-space-unit,12px) * 1.5);
+  --am-space-6:calc(var(--am-space-unit,12px) * 1.85);
+
+  /* 布局：紧凑桌面工作站比例；两侧导航宽度可拖动并记住（见 shell/navWidths.ts） */
+  --am-topbar-h:50px;
+  --am-nav-primary:184px; --am-nav-secondary:204px;
+  --am-content-max:1760px; --am-content-pad-y:14px; --am-content-pad-x:22px;
+
+  /* 圆角 / 密度 / 阴影：专业桌面软件低装饰、精细边框 */
+  --am-radius-md:10px; --am-radius-sm:calc(var(--am-radius-md,10px) * .6); --am-radius-lg:calc(var(--am-radius-md,10px) * 1.3);
+  --am-density-control:32px; --am-control-pad-y:5px; --am-density-panel:var(--am-space-4); --am-density-cell-y:7px;
+  --am-border-width:1px; --am-shadow-panel:0 1px 3px rgb(15 23 42 / .035);
+  --am-shadow-orb:0 4px 14px rgb(0 0 0 / .05); --am-shadow-popover:0 16px 48px rgb(0 0 0 / .2);
+  /* 控件层：顶部内高光 + 三档投影。浅色靠"白边 + 灰影"做出厚度，暗色只留极淡高光与黑影。 */
+  --am-highlight-top:#fff;
+  --am-shadow-control:0 1px 2px rgb(16 42 67 / .06);
+  --am-shadow-control-hover:0 3px 8px rgb(16 42 67 / .09);
+  --am-shadow-control-active:inset 0 2px 4px rgb(16 42 67 / .12);
+  --am-shadow-primary:inset 0 1px 0 rgb(255 255 255 / .25),0 2px 4px color-mix(in srgb,var(--am-color-accent) 30%,transparent),0 6px 16px color-mix(in srgb,var(--am-color-accent) 16%,transparent);
+  --am-shadow-primary-hover:inset 0 1px 0 rgb(255 255 255 / .3),0 3px 6px color-mix(in srgb,var(--am-color-accent) 34%,transparent),0 8px 20px color-mix(in srgb,var(--am-color-accent) 22%,transparent);
+
+  /* Visualization Foundation（U2-A/T1；基线 v1.4）——画布与图形语义。分类色（cat）与状态色解耦：
+     cat 槽位不承载成功/失败语义，页面映射写在页面 css 头注释。初始值 = 现状取值，不改任何现有视觉。 */
+  --am-viz-grid:#eef3fb;
+  --am-viz-guide:var(--am-color-border);
+  --am-viz-edge:var(--am-color-border);
+  --am-viz-edge-strong:#18a2af;
+  --am-viz-edge-muted:var(--am-color-text-muted);
+  --am-viz-cat-1:#1d4ed8;   --am-viz-cat-1-soft:#e8efff;
+  --am-viz-cat-2:#6d28d9;   --am-viz-cat-2-soft:#f1eaff;
+  --am-viz-cat-3:#0e7490;   --am-viz-cat-3-soft:#e4f7fb;
+  --am-viz-cat-4:#c2410c;   --am-viz-cat-4-soft:#ffefe6;
+
+  background:var(--am-color-bg); color:var(--am-color-text-primary);
+  font-family:var(--am-font-ui); font-size:var(--am-font-size); line-height:var(--am-line-height);
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+}
+html[data-am-density='compact'] body.am-console {
+  --am-density-control:28px; --am-control-pad-y:3px; --am-density-panel:var(--am-space-3); --am-density-cell-y:5px;
+}
+/* Declarative fallback for the three scale steps; the appearance controller also
+   writes --am-font-mult inline so the value survives without a restart. */
+html[data-scale='110'] body.am-console { --am-font-mult:1.1; }
+html[data-scale='120'] body.am-console { --am-font-mult:1.2; }
+html[data-theme='dark'] body.am-console {
+  color-scheme:dark;
+  /* v1.5 暗色对：与浅色同一套语义（冷蓝灰壳层 + 工程钴蓝），只把明度翻到暗端。
+     强调色改为钴蓝系 #7aa2ff（暗底约 6.6:1），不再沿用 v1.4 的湖水青 #5cc5cc。 */
+  --am-color-bg:#0d131b; --am-color-canvas:var(--am-color-bg);
+  --am-color-surface:#151d27; --am-color-surface-secondary:#1a2431; --am-color-soft:var(--am-color-surface-secondary);
+  --am-color-rail:#111922;
+  --am-color-surface-subtle:#18212c; --am-color-surface-hover:#22303f;
+  --am-color-text-primary:#e6edf6; --am-color-text:var(--am-color-text-primary);
+  --am-color-text-secondary:#b3c1d1; --am-color-text-muted:#8b9bad;
+  --am-color-border:#2a3849; --am-color-border-strong:#64748b;
+  --am-color-accent:#7aa2ff; --am-color-on-accent:#0b1220;
+  --am-color-accent-hover:color-mix(in srgb,var(--am-color-accent),white 12%);
+  /* soft/border 由强调色派生，跟随时尚色切换，不再写死 #163d43 这种独立值。 */
+  --am-color-accent-soft:color-mix(in srgb,var(--am-color-accent) 18%,var(--am-color-surface));
+  --am-color-accent-border:color-mix(in srgb,var(--am-color-accent) 40%,var(--am-color-border));
+  --am-color-success:#3ddc97; --am-color-success-soft:color-mix(in srgb,var(--am-color-success) 16%,var(--am-color-surface));
+  --am-color-warning:#f5b544; --am-color-warning-soft:color-mix(in srgb,var(--am-color-warning) 16%,var(--am-color-surface));
+  --am-color-danger:#ff8095; --am-color-danger-soft:color-mix(in srgb,var(--am-color-danger) 16%,var(--am-color-surface));
+  --am-color-running:#78a9ff; --am-color-running-soft:color-mix(in srgb,var(--am-color-running) 16%,var(--am-color-surface));
+  --am-color-overlay:rgb(3 6 12 / .58);
+  --am-shadow-panel:none;
+  --am-highlight-top:rgb(255 255 255 / .07);
+  --am-shadow-control:0 1px 2px rgb(0 0 0 / .35);
+  --am-shadow-control-hover:0 3px 8px rgb(0 0 0 / .45);
+  --am-shadow-control-active:inset 0 2px 4px rgb(0 0 0 / .5);
+  --am-shadow-primary:inset 0 1px 0 rgb(255 255 255 / .18),0 2px 4px rgb(0 0 0 / .4),0 6px 16px rgb(0 0 0 / .3);
+  --am-shadow-primary-hover:inset 0 1px 0 rgb(255 255 255 / .22),0 3px 6px rgb(0 0 0 / .5),0 8px 20px rgb(0 0 0 / .4);
+
+  /* Visualization Foundation dark 对：网格/边沿跟随新边框与强调色，分类色按冷调重新校。 */
+  --am-viz-grid:#1b2634;
+  --am-viz-edge-strong:var(--am-color-accent);
+  --am-viz-cat-1:#8fb3ff;   --am-viz-cat-1-soft:color-mix(in srgb,#8fb3ff 18%,var(--am-color-surface));
+  --am-viz-cat-2:#b79af5;   --am-viz-cat-2-soft:color-mix(in srgb,#b79af5 18%,var(--am-color-surface));
+  --am-viz-cat-3:#4fb8cd;   --am-viz-cat-3-soft:color-mix(in srgb,#4fb8cd 18%,var(--am-color-surface));
+  --am-viz-cat-4:#f0926a;   --am-viz-cat-4-soft:color-mix(in srgb,#f0926a 18%,var(--am-color-surface));
+}
+
+/* 断点：视觉基准 §6。只改布局宽度与内容内边距，不改字号语义。 */
+@media (max-width:1200px) {
+  html body.am-console { --am-nav-primary:155px; --am-nav-secondary:160px; --am-content-pad-y:16px; --am-content-pad-x:16px; }
+}
+@media (max-width:1100px) {
+  html body.am-console { --am-nav-primary:56px; --am-nav-secondary:150px; }
+}
+@media (max-width:1000px) {
+  html body.am-console { --am-nav-secondary:146px; }
+}
+@media (max-width:700px) {
+  html body.am-console { --am-content-pad-y:14px; --am-content-pad-x:14px; }
+}
+@media (max-width:440px) {
+  html body.am-console { --am-font-size-page:calc(21px * var(--am-font-mult)); }
+}

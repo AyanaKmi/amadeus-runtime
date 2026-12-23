@@ -1,0 +1,10 @@
+node_modules/
+.venv/
+.venv-base/
+.venv-*/
+.cache/
+tmp/
+test-out/
+__pycache__/
+*.pyc
+.pytest_cache/

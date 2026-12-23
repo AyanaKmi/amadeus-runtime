@@ -1,0 +1,79 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "amadeus-document-worker"
+version = "0.1.0"
+description = "Standalone local document conversion worker (stdio JSONL, protocol amadeus-document-worker-1)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Amadeus Labs" }]
+keywords = ["documents", "pdf", "docx", "xlsx", "pptx", "worker", "markitdown"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: OS Independent",
+]
+# Base layer is standard-library only: protocol, path/signature validation and
+# dependency diagnostics work without any document or inference dependency.
+dependencies = []
+
+[project.optional-dependencies]
+# Format runtime dependencies, excluding MarkItDown itself. Used together with
+# `pip install --no-deps markitdown==0.1.10` to avoid MarkItDown's transitive
+# magika -> onnxruntime dependency (the worker ships a pure-Python magika shim).
+formats-lite = [
+  "beautifulsoup4>=4.12",
+  "certifi>=2026.10.19",
+  "charset-normalizer>=3.0",
+  "defusedxml>=0.7",
+  "markdownify>=0.13",
+  "requests>=2.31",
+  "pdfminer.six>=20251230",
+  "pdfplumber>=0.11.9",
+  "lxml>=5.0",
+  "mammoth>=1.12.2,<2",
+  "openpyxl>=3.1",
+  "python-pptx>=1.0",
+]
+# Upstream-declared document extras. NOTE: markitdown==0.1.10 declares
+# magika>=0.6.1,<2, whose metadata requires onnxruntime. Prefer the two-step
+# minimal install documented in README.md (formats-lite + --no-deps markitdown).
+formats = [
+  "markitdown==0.1.10",
+  "beautifulsoup4>=4.12",
+  "certifi>=2026.10.19",
+  "charset-normalizer>=3.0",
+  "defusedxml>=0.7",
+  "markdownify>=0.13",
+  "requests>=2.31",
+  "pdfminer.six>=20251230",
+  "pdfplumber>=0.11.9",
+  "lxml>=5.0",
+  "mammoth>=1.12.2,<2",
+  "openpyxl>=3.1",
+  "python-pptx>=1.0",
+]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+amadeus-document-worker = "amadeus_document_worker.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/amadeus_document_worker"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = [
+  "ignore::DeprecationWarning",
+]
+markers = [
+  "real: runs real MarkItDown/openpyxl format conversions (requires formats-lite + markitdown)",
+]

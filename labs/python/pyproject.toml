@@ -1,0 +1,75 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "amadeus-lab"
+version = "0.1.0"
+description = "Independent Python embedding lab: shared embedding core, CLI, stdio worker, optional FastAPI and benchmark."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Amadeus Labs" }]
+keywords = ["embeddings", "onnxruntime", "experiment", "lab"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: OS Independent",
+]
+# Base install = "core": CLI + doctor + validation/metadata without model runtime.
+dependencies = [
+  "pydantic>=2.5",
+  "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+# Explicit alias for the base layer, useful for `amadeus-lab[core]`.
+core = [
+  "pydantic>=2.5",
+  "numpy>=1.26",
+]
+# Real ONNX embedding runtime (tokenizer + inference session).
+inference = [
+  "tokenizers>=0.15",
+  "onnxruntime>=1.17",
+]
+# HTTP service layer (includes inference).
+api = [
+  "tokenizers>=0.15",
+  "onnxruntime>=1.17",
+  "fastapi>=0.110",
+  "uvicorn>=0.27",
+]
+# Test + benchmark tooling (includes api + inference).
+dev = [
+  "tokenizers>=0.15",
+  "onnxruntime>=1.17",
+  "fastapi>=0.110",
+  "uvicorn>=0.27",
+  "httpx>=0.27",
+  "pytest>=8.0",
+]
+all = [
+  "tokenizers>=0.15",
+  "onnxruntime>=1.17",
+  "fastapi>=0.110",
+  "uvicorn>=0.27",
+  "httpx>=0.27",
+  "pytest>=8.0",
+]
+
+[project.scripts]
+amadeus-lab = "amadeus_lab.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/amadeus_lab"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = [
+  "real: requires a local ONNX model cache (AMADEUS_LAB_MODEL_DIR); auto-skipped otherwise",
+]

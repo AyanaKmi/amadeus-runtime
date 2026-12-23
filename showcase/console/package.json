@@ -1,0 +1,36 @@
+{
+  "name": "amadeus-runtime-console-demo",
+  "private": true,
+  "version": "0.1.0-alpha.1",
+  "license": "MIT",
+  "description": "Amadeus Runtime Web Console — Local Mock Mode over loopback Runtime API + static Demo Mode fallback (synthetic data only)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5187 --strictPort",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 5187 --strictPort",
+    "typecheck": "vue-tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "verify:browser": "node scripts/verify-browser.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "serve:local": "node server/console-server.mjs",
+    "demo:local": "npm run build && node server/console-server.mjs",
+    "verify:live": "node scripts/verify-live.mjs",
+    "verify:rules": "node scripts/verify-rules-demo.mjs",
+    "screenshots:live": "node scripts/screenshots-live.mjs"
+  },
+  "dependencies": {
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "@vue/test-utils": "^2.4.6",
+    "jsdom": "^25.0.1",
+    "playwright-core": "^1.49.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vitest": "^3.2.7",
+    "vue-tsc": "^2.2.0"
+  }
+}

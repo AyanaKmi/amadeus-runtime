@@ -1,0 +1,90 @@
+/* Amadeus Runtime Web Console — shell layout.
+   Public shell layout rules:
+   topbar, brand, primary rail, main scroll + narrow breakpoint. No Electron /
+   window-control / second-level sidebar rules are copied.
+   Additions: focus-visible for shell links, long-text overflow guards and
+   800px / 640px / low-height ergonomics (wrap/scroll without squeezing main). */
+
+html, body, #app { height: 100%; margin: 0; }
+body.am-console { overflow: hidden; }
+.am-app { height: 100dvh; min-height: 640px; max-width: 100vw; overflow-x: clip; display: flex; flex-direction: column; background: var(--am-color-bg); color: var(--am-color-text-primary); }
+.am-app * { box-sizing: border-box; }
+
+.am-skip { position: absolute; inset-inline-start: 12px; top: -60px; z-index: 2000; background: var(--am-color-surface); color: var(--am-color-text-primary); padding: 10px 14px; border: 1px solid var(--am-color-accent-border); border-radius: var(--am-radius-sm); font-size: var(--am-font-size-small); font-weight: 600; text-decoration: none; }
+.am-skip:focus { top: 10px; }
+.am-skip:focus-visible { outline: 2px solid var(--am-color-accent); outline-offset: 2px; }
+
+.am-console-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 6px 16px; min-height: var(--am-topbar-h); min-width: 0; border-bottom: 1px solid var(--am-color-border); background: var(--am-color-surface); position: relative; z-index: 20; }
+.am-top-status .am-chip { flex: 0 1 auto; min-width: 0; border-color: transparent; background: var(--am-color-surface-secondary); white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+.am-top-status .am-chip[data-tone='accent'] { border-color: var(--am-color-accent-border); background: var(--am-color-accent-soft); }
+.am-top-status .am-chip[data-tone='warning'] { border-color: color-mix(in srgb, var(--am-color-warning) 26%, transparent); background: var(--am-color-warning-soft); }
+.am-console-brand { display: flex; align-items: center; gap: 9px; min-width: 0; max-width: 100%; color: var(--am-color-text-primary); text-decoration: none; font-weight: 700; font-size: var(--am-font-size-title); line-height: 1.15; letter-spacing: -.01em; border-radius: 6px; }
+.am-console-brand:focus-visible { outline: 2px solid var(--am-color-accent); outline-offset: 3px; }
+.am-brand-mark { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 6px; background: var(--am-color-accent); color: var(--am-color-on-accent); font-size: 13px; font-weight: 700; }
+.am-console-brand-text { display: flex; flex-direction: column; min-width: 0; }
+.am-console-brand-text small { margin-top: 1px; font-size: 11px; font-weight: 500; letter-spacing: .04em; color: var(--am-color-text-muted); overflow-wrap: anywhere; }
+.am-top-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; max-width: 100%; }
+.am-top-status .am-chip { flex: 0 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+.am-theme-toggle { flex: none; border: 1px solid var(--am-color-border); border-radius: var(--am-radius-sm); padding: 4px 9px; background: var(--am-color-surface-subtle); color: var(--am-color-text-secondary); font: 600 var(--am-font-size-micro)/1.2 var(--am-font-ui); cursor: pointer; white-space: nowrap; }
+.am-theme-toggle:hover { border-color: var(--am-color-accent-border); color: var(--am-color-accent); background: var(--am-color-accent-soft); }
+.am-theme-toggle:focus-visible { outline: 2px solid var(--am-color-accent); outline-offset: 2px; }
+
+.am-console-body { flex: 1; min-height: 0; min-width: 0; max-width: 100%; display: grid; grid-template-columns: 184px minmax(0, 1fr); position: relative; }
+.am-primary { display: flex; flex-direction: column; gap: 2px; min-height: 0; min-width: 0; padding: 10px 8px; overflow: auto; border-right: 1px solid var(--am-color-border); background: var(--am-color-rail); scrollbar-width: thin; }
+.am-primary-link { display: flex; align-items: center; gap: 9px; min-height: 38px; min-width: 0; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; color: var(--am-color-text-secondary); text-decoration: none; font-size: var(--am-font-size-nav); font-weight: 500; transition: background .12s, color .12s, border-color .12s; }
+.am-primary-link:hover { background: var(--am-color-surface-hover); color: var(--am-color-text-primary); }
+.am-primary-link:hover[aria-current='page'] { color: var(--am-color-accent); background: var(--am-color-accent-soft); }
+.am-primary-link[aria-current='page'] { color: var(--am-color-accent); background: var(--am-color-accent-soft); border-color: transparent; box-shadow: inset 2px 0 0 var(--am-color-accent); font-weight: 650; }
+.am-primary-link:focus-visible { outline: 2px solid var(--am-color-accent); outline-offset: 1px; }
+.am-primary-icon { width: 18px; height: 18px; flex: none; opacity: .92; }
+.am-primary-link[aria-current='page'] .am-primary-icon { opacity: 1; }
+.am-primary-label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-rail-note { margin: auto 0 0; padding: 10px 10px 4px; border-top: 1px solid var(--am-color-border); color: var(--am-color-text-secondary); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+
+.am-main { flex: 1; min-height: 0; min-width: 0; overflow: auto; outline: none; overflow-wrap: break-word; overscroll-behavior: contain; }
+.am-main:focus-visible { outline: 2px solid var(--am-color-accent); outline-offset: -3px; }
+.am-main pre { max-width: 100%; overflow-wrap: anywhere; }
+.am-main::-webkit-scrollbar { width: 10px; height: 10px; }
+.am-main::-webkit-scrollbar-thumb { background: var(--am-color-border-strong); border-radius: 5px; border: 2px solid transparent; background-clip: content-box; }
+.am-main::-webkit-scrollbar-thumb:hover { background-color: var(--am-color-text-muted); background-clip: content-box; }
+.am-main::-webkit-scrollbar-track { background: transparent; }
+
+.am-console-page { width: 100%; max-width: var(--am-content-max); margin-inline: auto; padding: var(--am-content-pad-y) var(--am-content-pad-x) 34px; display: grid; gap: var(--am-space-3); min-width: 0; align-content: start; overflow-wrap: break-word; }
+
+@media (max-width: 900px) {
+  .am-console-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .am-primary { flex-direction: row; align-items: center; gap: 4px; padding: 6px 10px; overflow-x: auto; overflow-y: hidden; border-right: 0; border-bottom: 1px solid var(--am-color-border); scrollbar-width: thin; }
+  .am-primary-link { flex: none; min-height: 34px; padding: 6px 10px; }
+  .am-rail-note { display: none; }
+  .am-console-page { padding: 12px var(--am-content-pad-x) 28px; }
+}
+@media (max-width: 800px) {
+  .am-console-topbar { padding: 6px 10px; gap: 6px 10px; align-items: flex-start; }
+  .am-top-status { flex: 1 1 fit-content; justify-content: flex-start; }
+  .am-console-page { padding: 10px 12px 26px; gap: var(--am-space-2); }
+  .am-primary { padding: 5px 8px; gap: 3px; }
+  .am-primary-link { min-height: 32px; padding: 5px 8px; gap: 6px; }
+  .am-primary-icon { width: 16px; height: 16px; }
+  .am-console-page .am-panel { min-width: 0; }
+}
+@media (max-width: 700px) {
+  .am-console-page { padding: 10px 12px 26px; }
+  .am-console-brand-text small { display: none; }
+}
+@media (max-width: 640px) {
+  .am-console-brand { gap: 7px; font-size: var(--am-font-size-small); }
+  .am-brand-mark { width: 22px; height: 22px; font-size: 12px; }
+  .am-top-status { gap: 4px; }
+  .am-theme-toggle { padding: 3px 7px; }
+  .am-console-page { padding: 10px 10px 24px; }
+  .am-primary-link { min-height: 30px; padding: 4px 7px; }
+}
+@media (max-height: 660px) {
+  /* Below (or at) the 640px design height, let the app shrink with the
+     viewport so the 640px min-height never clips the scrollable main area. */
+  .am-app { min-height: 0; }
+  .am-console-topbar { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}

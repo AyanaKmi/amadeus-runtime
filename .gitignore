@@ -1,0 +1,21 @@
+node_modules/
+# Root-only: runtime data directories are generated state, never source.
+# Anchored so source directories such as src/runtime/** and showcase/console/src/data/**
+# stay tracked.
+/data/
+/runtime/
+/output/
+dist/
+coverage/
+logs/
+*.log
+*.local.md
+.env
+.env.*
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+.DS_Store
+Thumbs.db
+desktop.ini
