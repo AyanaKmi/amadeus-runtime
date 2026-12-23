@@ -24,12 +24,52 @@ const QUOTED_SPAN = /[`"“”'‘’「」『』]([^`"“”'‘’「」『』
 const FLAG = /(?<![A-Za-z0-9])--?[A-Za-z][A-Za-z0-9_-]*/g;
 const VERSION = /\bv?\d+(?:\.\d+){1,3}\b/gi;
 const FILENAME = /\b[A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:toml|json|jsonl|md|txt|js|mjs|cjs|ts|tsx|yaml|yml|ini|cfg|conf|log|pdf|docx|xlsx|pptx|zip|tar|gz|csv|xml|html)\b/gi;
-const ERROR_MODEL = /\b(?:[A-Z]{2,}[-_]?\d+[A-Za-z0-9-]*|[A-Za-z]{1,5}[-_]?\d{2,5}[A-Za-z0-9-]*)\b/g;
+const ERROR_MODEL = /\b(?:[A-Z]{2,}[-_]?\d+(?:[A-Za-z-]+\d+)*[A-Za-z-]*|[A-Za-z]{1,5}[-_]?\d{2,}(?:[A-Za-z-]+\d+)*[A-Za-z-]*)\b/g;
 const QUANTITY = /\b\d+(?:\.\d+)?\s?(?:N·m|N\.m|Nm|psi|kPa|bar|MB|GB|KB|ms|Hz|GHz|W|V|A|ml|mL|L|%)/gi;
 const SECTION = /\b(?:section|chapter|step|part|§)\s*\d+(?:\.\d+)*\b|第\s*[0-9一二三四五六七八九十百]+\s*[章节条项]/gi;
 const TITLE_CASE_PHRASE = /\b[A-Z][A-Za-z0-9]*(?:\s+[A-Z][A-Za-z0-9]*){1,4}\b/g;
 const ACRONYM = /\b[A-Z]{2,}[A-Z0-9_-]*\b/g;
-const MIXED_SCRIPT_TOKEN = /[\u3400-\u9fff\u3040-\u30ff][A-Za-z0-9_-]+|[A-Za-z0-9_-]+[\u3400-\u9fff\u3040-\u30ff]/g;
+
+function isCjkCode(code) {
+  return (code >= 0x3400 && code <= 0x9fff) || (code >= 0x3040 && code <= 0x30ff);
+}
+
+function isMixedTokenCode(code) {
+  return (code >= 48 && code <= 57)
+    || (code >= 65 && code <= 90)
+    || (code >= 97 && code <= 122)
+    || code === 95
+    || code === 45;
+}
+
+function* iterMixedScriptTokens(raw) {
+  const length = raw.length;
+  let index = 0;
+  while (index < length) {
+    const code = raw.charCodeAt(index);
+    if (isCjkCode(code)) {
+      let end = index + 1;
+      while (end < length && isMixedTokenCode(raw.charCodeAt(end))) end += 1;
+      if (end > index + 1) {
+        yield raw.slice(index, end);
+        index = end;
+        continue;
+      }
+    }
+    if (isMixedTokenCode(code)) {
+      let end = index + 1;
+      while (end < length && isMixedTokenCode(raw.charCodeAt(end))) end += 1;
+      if (end < length && isCjkCode(raw.charCodeAt(end))) {
+        yield raw.slice(index, end + 1);
+        index = end + 1;
+        continue;
+      }
+      index = end;
+      continue;
+    }
+    index += 1;
+  }
+}
 
 function normalizeId(value) {
   return String(value ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -115,7 +155,7 @@ export function extractKeyIdentifiers(query, { entities = [] } = {}) {
   }
   for (const m of raw.matchAll(TITLE_CASE_PHRASE)) add(m[0], 'named_entity', 'case', 2);
   for (const m of raw.matchAll(ACRONYM)) add(m[0], 'acronym', 'case', 2);
-  for (const m of raw.matchAll(MIXED_SCRIPT_TOKEN)) add(m[0], 'mixed_script', 'shape', 2);
+  for (const token of iterMixedScriptTokens(raw)) add(token, 'mixed_script', 'shape', 2);
 
   // Drop nested redundant identifiers keeping the longest/most specific span.
   const all = [...map.values()];

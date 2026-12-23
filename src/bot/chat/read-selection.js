@@ -299,7 +299,18 @@ export function resolveReadSelection({ text = '', quotedMid = null, chatKey, sto
     return rowsToSelection(rows, { label, broad: true });
   }
 
-  if (/^(?:#?-?\d+\s*)+$/u.test(raw)) {
+  let midCursor = 0;
+  let midGroupCount = 0;
+  while (midCursor < raw.length) {
+    if (raw[midCursor] === '#') midCursor += 1;
+    if (raw[midCursor] === '-') midCursor += 1;
+    const digitStart = midCursor;
+    while (midCursor < raw.length && raw.charCodeAt(midCursor) >= 48 && raw.charCodeAt(midCursor) <= 57) midCursor += 1;
+    if (midCursor === digitStart) { midGroupCount = 0; break; }
+    while (midCursor < raw.length && /\s/.test(raw[midCursor])) midCursor += 1;
+    midGroupCount += 1;
+  }
+  if (midGroupCount > 0) {
     const rows = [];
     for (const token of raw.split(/\s+/).filter(Boolean)) {
       const mid = token.replace(/^#/u, '');

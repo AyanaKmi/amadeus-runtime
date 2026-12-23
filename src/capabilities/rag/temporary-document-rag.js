@@ -430,11 +430,15 @@ function chunkRawTextLines(text, format, limits) {
     const lineNumber = index + 1;
     const line = lines[index];
     if (format === 'md') {
-      const heading = line.match(/^\s{0,3}(#{1,6})\s+(.+?)\s*#*\s*$/);
+      const heading = line.match(/^\s{0,3}(#{1,6})\s+(.+)$/);
       if (heading) {
         flush();
         const level = heading[1].length;
-        const title = cleanText(heading[2], 200);
+        let headingText = heading[2].trimEnd();
+        let headingEnd = headingText.length;
+        while (headingEnd > 1 && headingText.charCodeAt(headingEnd - 1) === 35) headingEnd -= 1;
+        headingText = headingText.slice(0, headingEnd).trimEnd();
+        const title = cleanText(headingText, 200);
         while (headingStack.length && headingStack[headingStack.length - 1].level >= level) headingStack.pop();
         if (title) headingStack.push({ level, title });
         continue;

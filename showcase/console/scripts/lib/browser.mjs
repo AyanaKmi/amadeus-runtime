@@ -76,9 +76,9 @@ export async function startStaticServer(distDir) {
         'Cache-Control': 'no-store',
       });
       fs.createReadStream(target).pipe(response);
-    } catch (error) {
+    } catch {
       response.writeHead(500);
-      response.end(String(error));
+      response.end('internal error');
     }
   });
   await new Promise((resolve, reject) => {
