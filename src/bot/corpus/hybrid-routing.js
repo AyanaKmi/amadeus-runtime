@@ -42,13 +42,11 @@ export const ROUTE_REASON_CODES = Object.freeze({
 // ---------------------------------------------------------------------------
 
 const API_PATH_RE = /(?:^|[\s`'"(])\/[A-Za-z0-9._~-]+(?:\/[A-Za-z0-9._~-]+)+|\bhttps?:\/\/[^\s`'"]+|\b(?:GET|POST|PUT|PATCH|DELETE)\s+\/[A-Za-z0-9._~/-]+/;
-const CONFIG_KEY_RE = /\b[A-Za-z][A-Za-z0-9]*(?:[._][A-Za-z_][A-Za-z0-9_]*)+\b|\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+\b|\b[a-z]+(?:[A-Z][a-z0-9]*)+\b/;
 const NUMERIC_MODEL_RE = /\b(?:[A-Z]{1,6}[-_]?\d{1,5}[A-Za-z0-9-]*|[A-Za-z]{1,6}-\d{1,5}[A-Za-z0-9-]*)\b/;
 const NATURAL_LANGUAGE_RE = /(?:\b(?:how|what|why|which|when|where|who|whom|whose|explain|describe|compare|difference|between|steps?|guide|best|should|does|do|can|could|would|is|are|was|were|tell me|help me)\b|如何|怎么|怎样|为什么|为何|什么是|是什么|多少|哪些|哪个|区别|比较|对比|说明|步骤|方法|是否|能否|可以|应该|吗|呢|请问)/i;
 const MULTI_EVIDENCE_RE = /(?:\b(?:compare|versus|vs\.?|both|difference between|respectively|multiple|each of|all of)\b|对比|比较|区别|分别|各自|同时|多个|多份|多处|以及|还有)/i;
 const VERSION = /\bv?\d+(?:\.\d+){1,3}\b/gi;
 const FILENAME = /\b[A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:toml|json|jsonl|md|txt|js|mjs|cjs|ts|tsx|yaml|yml|ini|cfg|conf|log|pdf|docx|xlsx|pptx|zip|tar|gz|csv|xml|html)\b/gi;
-const MIXED_SCRIPT_TOKEN = /[\u3400-\u9fff\u3040-\u30ff][A-Za-z0-9_-]+|[A-Za-z0-9_-]+[\u3400-\u9fff\u3040-\u30ff]/g;
 
 /** Input: raw query string. Output: 'ko'|'ja'|'zh'|'mixed'|'en'|null. */
 export function detectQueryLanguage(raw) {
@@ -86,17 +84,15 @@ export function routeQuery(query, options = {}) {
   const hasFilename = kinds.has('filename') || kinds.has('filename_stem') || FILENAME.test(trimmed);
   FILENAME.lastIndex = 0;
   const hasApiPath = API_PATH_RE.test(trimmed);
-  const hasConfigKey = CONFIG_KEY_RE.test(trimmed)
-    || identifiers.some((i) => i.kind === 'identifier' && /[._:/-]/.test(i.raw));
+  const hasConfigKey = identifiers.some((i) => i.kind === 'camel'
+    || (i.kind === 'identifier' && /[._:/-]/.test(i.raw)));
   const hasVersion = kinds.has('version') || VERSION.test(trimmed);
   VERSION.lastIndex = 0;
   const hasErrorModel = kinds.has('error_or_model') || kinds.has('alnum');
   const hasNumericModel = NUMERIC_MODEL_RE.test(trimmed) || kinds.has('error_or_model');
   const hasSection = kinds.has('section');
   const hasQuantity = kinds.has('quantity');
-  MIXED_SCRIPT_TOKEN.lastIndex = 0;
-  const hasMixedScriptToken = MIXED_SCRIPT_TOKEN.test(trimmed);
-  MIXED_SCRIPT_TOKEN.lastIndex = 0;
+  const hasMixedScriptToken = kinds.has('mixed_script');
 
   const hasCjk = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]/.test(trimmed);
   const hasLatin = /[A-Za-z]/.test(trimmed);

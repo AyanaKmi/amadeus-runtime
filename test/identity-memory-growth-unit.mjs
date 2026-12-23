@@ -67,8 +67,9 @@ check('evidence memory schema validates settings and redacts sensitive text', ()
   assert.equal(initial.maxJobsPerDay, 1);
   assert.throws(() => settingsPatch({ unknown: 1 }), /invalid-growth-input/i);
   const cleaned = cleanText('apiKey: secret-value-123 https://example.invalid/path');
+  assert.equal(cleaned, 'apiKey: [已隐藏凭据] [链接已省略]');
   assert.ok(!cleaned.includes('secret-value-123'));
-  assert.ok(!cleaned.includes('https://example.invalid/path'));
+  assert.ok(!/example\.invalid/.test(cleaned));
 });
 
 check('evidence revocation cascades to episodes, insights, usages and jobs', () => {

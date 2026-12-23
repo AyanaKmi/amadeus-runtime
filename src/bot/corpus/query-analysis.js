@@ -51,9 +51,53 @@ export const DEFAULT_SCORING = Object.freeze({
   identifierWeight: 0
 });
 
-const MULTIPART_ID = /[A-Za-z0-9]+(?:[._:/-][A-Za-z0-9]+)+/g;
 const CAMEL_ID = /\b[a-z]+(?:[A-Z][a-z0-9]*)+\b/g;
-const ALNUM_DIGIT_ID = /\b[A-Za-z0-9]*\d[A-Za-z0-9]*\b/g;
+
+function isAsciiAlnumCode(code) {
+  return (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+}
+
+function isIdSeparatorCode(code) {
+  return code === 46 || code === 95 || code === 58 || code === 47 || code === 45;
+}
+
+function* iterMultipartIds(raw) {
+  const length = raw.length;
+  let index = 0;
+  while (index < length) {
+    if (!isAsciiAlnumCode(raw.charCodeAt(index))) { index += 1; continue; }
+    const start = index;
+    while (index < length && isAsciiAlnumCode(raw.charCodeAt(index))) index += 1;
+    let segments = 1;
+    while (index + 1 < length
+      && isIdSeparatorCode(raw.charCodeAt(index))
+      && isAsciiAlnumCode(raw.charCodeAt(index + 1))) {
+      index += 1;
+      while (index < length && isAsciiAlnumCode(raw.charCodeAt(index))) index += 1;
+      segments += 1;
+    }
+    if (segments >= 2) yield raw.slice(start, index);
+  }
+}
+
+function* iterAlnumDigitWords(raw) {
+  const length = raw.length;
+  let index = 0;
+  const isWordCode = (code) => code === 95 || isAsciiAlnumCode(code);
+  while (index < length) {
+    if (!isAsciiAlnumCode(raw.charCodeAt(index))) { index += 1; continue; }
+    const start = index;
+    let hasDigit = false;
+    while (index < length && isAsciiAlnumCode(raw.charCodeAt(index))) {
+      if (raw.charCodeAt(index) >= 48 && raw.charCodeAt(index) <= 57) hasDigit = true;
+      index += 1;
+    }
+    if (!hasDigit) continue;
+    const prev = start > 0 ? raw.charCodeAt(start - 1) : -1;
+    const next = index < length ? raw.charCodeAt(index) : -1;
+    if (!isWordCode(prev) && !isWordCode(next)) yield raw.slice(start, index);
+  }
+}
 
 function splitCamel(part) {
   return part
@@ -76,17 +120,14 @@ export function extractIdentifiers(text) {
     if (normalized.length < 2) return;
     if (!found.has(normalized)) found.set(normalized, { raw: value, normalized, kind });
   };
-  for (const match of raw.matchAll(MULTIPART_ID)) {
-    const value = match[0];
+  for (const value of iterMultipartIds(raw)) {
     if (!/[A-Za-z]/.test(value) && !/\d/.test(value)) continue;
     add(value, /\d/.test(value) && /^\d+(?:\.\d+)+$/.test(value) ? 'version' : 'identifier');
   }
   for (const match of raw.matchAll(CAMEL_ID)) add(match[0], 'camel');
-  for (const match of raw.matchAll(ALNUM_DIGIT_ID)) {
-    const value = match[0];
+  for (const value of iterAlnumDigitWords(raw)) {
     // 纯短数字（例如单个数字）不当作必须精确匹配的标识符。
     if (/^\d+$/.test(value) && value.length < 2) continue;
-    if (/[._:/-]/.test(value)) continue;
     add(value, /^\d+$/.test(value) ? 'number' : 'alnum');
   }
   return [...found.values()];
@@ -141,7 +182,7 @@ export function tokenizeSearch(text, options = {}) {
         }
       }
     };
-    for (const match of raw.matchAll(MULTIPART_ID)) addParts(match[0], match[0]);
+    for (const value of iterMultipartIds(raw)) addParts(value, value);
     for (const match of raw.matchAll(CAMEL_ID)) addParts(match[0], match[0]);
   }
 

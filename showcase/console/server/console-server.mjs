@@ -156,9 +156,9 @@ function serveStatic(request, response, distDir) {
       'X-Content-Type-Options': 'nosniff'
     });
     fs.createReadStream(target).pipe(response);
-  } catch (error) {
+  } catch {
     response.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-    response.end(String(error?.message ?? error));
+    response.end('internal error');
   }
 }
 

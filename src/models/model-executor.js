@@ -52,6 +52,12 @@ function abortError() {
   return createModelError('aborted', { code: 'MODEL_CANCELLED', kind: K.CANCELLED, cancelled: true });
 }
 
+function stripTrailingSlashes(value) {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) end -= 1;
+  return value.slice(0, end);
+}
+
 /**
  * Validate an explicit base URL with the shared trusted-transport policy and
  * append the protocol path. Never returns or echoes credentials.
@@ -64,7 +70,7 @@ export function resolveTrustedModelEndpoint(baseUrl, path = DEFAULT_CHAT_PATH) {
     if (typeof path !== 'string' || !path.startsWith('/') || /[\s?#\u0000-\u001f\u007f]/.test(path)) {
       return { ok: false, reason: 'invalid' };
     }
-    policy.url.pathname = `${policy.url.pathname.replace(/\/+$/, '')}${path}`;
+    policy.url.pathname = `${stripTrailingSlashes(policy.url.pathname)}${path}`;
   }
   return { ok: true, url: policy.url };
 }
