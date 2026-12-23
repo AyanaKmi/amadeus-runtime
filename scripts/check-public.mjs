@@ -484,7 +484,7 @@ function lineAt(text, index) {
 function importBlocks(filePath, text) {
   if (!/\.vue$/i.test(filePath)) return [{ text, startLine: 1 }];
   const blocks = [];
-  const re = /<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi;
+  const re = /<script\b[^>]*>([\s\S]*?)<\/script[^>]*>/gi;
   let m;
   while ((m = re.exec(text)) !== null) {
     const contentStart = text.indexOf('>', m.index) + 1;
