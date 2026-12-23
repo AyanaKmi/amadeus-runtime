@@ -1,4 +1,4 @@
-// 订阅定义校验 + 归一化（与 doc/小工具/api/subscription-schema.json 同源）。
+// 订阅定义校验 + 归一化（公开版独立实现）。
 //
 // 设计约束：
 //   1. 与接口是同一套 schema —— 不存在"只有配置文件能改"或"只有接口能改"的字段；
@@ -816,6 +816,7 @@ const TIER_NOTE = {
 };
 
 // 控制台来源选择器依赖这里的 fields / defaults；params 继续保留给旧读取方。
+// 以下 placeholder 均为明显非真实的合成占位，不对应任何真实账号、房间或玩家。
 const ADAPTER_DESCRIPTIONS = [
   {
     id: 'steam-news-api', label: 'Steam 新闻', description: 'Steam 新闻；结构化，支持条件请求',
@@ -850,7 +851,7 @@ const ADAPTER_DESCRIPTIONS = [
     defaultDetectTypes: ['CONTENT_BLOCK_ADDED', 'CONTENT_BLOCK_MODIFIED'],
     scopeKinds: ['owner', 'group'], credentialRef: 'bilibili',
     params: { uid: { type: 'string', required: true } },
-    fields: [{ key: 'uid', label: 'UP 主 UID', type: 'string', required: true, placeholder: '304622425', help: 'B站空间数字 UID；空响应较常见时可配置来源凭据或改用 RSSHub。' }],
+    fields: [{ key: 'uid', label: 'UP 主 UID', type: 'string', required: true, placeholder: '10000001', help: 'B站空间数字 UID（示例占位，非真实账号）；空响应较常见时可配置来源凭据或改用 RSSHub。' }], // placeholder 为合成占位
     implemented: true
   },
   {
@@ -860,7 +861,7 @@ const ADAPTER_DESCRIPTIONS = [
     scopeKinds: ['owner', 'group'],
     params: { playerId: { type: 'string', required: true }, limit: { type: 'integer', required: false } },
     fields: [
-      { key: 'playerId', label: '玩家 ID', type: 'string', required: true, placeholder: 'SDFG114514', help: 'battlefield6tracker 的玩家标识。' },
+      { key: 'playerId', label: '玩家 ID', type: 'string', required: true, placeholder: 'example-player', help: 'battlefield6tracker 的玩家标识（示例占位，非真实玩家）。' }, // placeholder 为合成占位
       { key: 'limit', label: '每次保留对局数', type: 'integer', required: false, default: 50, placeholder: '50', help: '1–50；首版建议 50。' }
     ],
     implemented: true
@@ -885,7 +886,7 @@ const ADAPTER_DESCRIPTIONS = [
     params: { roomId: { type: 'integer', required: true }, platform: { type: 'string', enum: ['bilibili', 'douyu'], required: false } },
     fields: [
       { key: 'platform', label: '平台', type: 'enum', required: false, default: 'bilibili', options: [{ value: 'bilibili', label: 'B站' }, { value: 'douyu', label: '斗鱼' }] },
-      { key: 'roomId', label: '直播间 ID', type: 'integer', required: true, placeholder: '947866', help: '开播/下播边沿触发，不补推历史直播。' }
+      { key: 'roomId', label: '直播间 ID', type: 'integer', required: true, placeholder: '20000002', help: '开播/下播边沿触发，不补推历史直播（示例占位，非真实直播间）。' } // placeholder 为合成占位
     ],
     implemented: true
   },

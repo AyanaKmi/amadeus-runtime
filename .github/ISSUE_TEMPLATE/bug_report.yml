@@ -1,0 +1,54 @@
+name: Bug 报告
+description: 报告可复现的缺陷或异常行为（请使用合成数据）
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **请勿提交真实账号、群号、昵称、聊天记录、Prompt、凭据、本机路径或生产日志。**
+        安全漏洞请勿在此提交，请按 [安全政策](https://github.com/AyanaKmi/amadeus-runtime/blob/main/SECURITY.md) 报告。
+  - type: input
+    id: version
+    attributes:
+      label: 版本或提交
+      description: 例如 0.1.0-alpha.1 或 git commit hash
+      placeholder: "0.1.0-alpha.1"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      description: Node.js 版本、操作系统与执行命令
+      placeholder: "Windows 11 / Node.js 24.15.0"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 最小复现步骤
+      description: 请尽量使用合成数据和最小代码片段
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 如有日志请先脱敏
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已确认内容不包含真实隐私数据、凭据、Prompt 或本机路径
+          required: true
+        - label: 我已搜索过现有 Issue，避免重复提交
+          required: true

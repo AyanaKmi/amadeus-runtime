@@ -1897,8 +1897,7 @@ export function openSubscriptionStore({ file, now = () => new Date(), pruneOnOpe
      *   - 结构性事件永不被压制（模型只能增强摘要）；
      *   - 条件不满足时不抛错、不覆盖，只写 `analysis._deferred` 证据。
      *
-     * 为什么用 attempts 而不是 notify_version：后者是**作用域策略版本**，与事件修订无关
-     * （见 doc/重构/subscription-s1/S1-RACE-REVIEW.md §0.2），不能借用。
+     * 为什么用 attempts 而不是 notify_version：后者是**作用域策略版本**，与事件修订无关，不能借用。
      */
     applyAnalysis({ id, analysis = null, verdict = null, expectStatus = 'pending', expectedAttempts = null, structural = false, at = null } = {}) {
       const stamp = at ?? iso();

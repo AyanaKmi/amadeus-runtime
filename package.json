@@ -5,6 +5,14 @@
   "description": "Amadeus Runtime — Agent Hub (experimental framework)",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AyanaKmi/amadeus-runtime.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AyanaKmi/amadeus-runtime/issues"
+  },
+  "homepage": "https://github.com/AyanaKmi/amadeus-runtime#readme",
   "exports": {
     "./agent-runtime": "./src/agent-runtime/index.js",
     "./agent-runtime/retrieval-ranking": "./src/agent-runtime/retrieval-ranking.js",

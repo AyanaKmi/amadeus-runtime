@@ -1,8 +1,8 @@
 // 订阅主体（subject）与别名（alias）。
 //
 // 为什么要把"主体"从订阅里拆出来：
-//   - 用户嘴里说的是人或房号（睦子米 / 玩机器 / fu宝），订阅里存的是账号（bf6-player 1011…、
-//     douyu:6657），两者之间缺一层映射；
+//   - 用户嘴里说的是人或房号（示例昵称），订阅里存的是账号（bf6-player 300003…、
+//     douyu:10001），两者之间缺一层映射；
 //   - 别名必须按作用域隔离（同一个外号在不同群可能是不同人），而且要能持久化、可审计，
 //     不能写进提示词（越用越长、跨群串号），也不能靠模型记忆。
 //
@@ -21,7 +21,7 @@ export const SUBJECT_KINDS = Object.freeze(['bf6-player', 'live-room', 'member']
 
 export const ALIAS_LIMITS = Object.freeze({ perScope: 100, maxChars: 20, maxSubjectChars: 60 });
 
-/** 尾缀剥除：模型可能把整句塞进来（"小丛雨的战报"），能救就救，救不了也不猜。 */
+/** 尾缀剥除：模型可能把整句塞进来（"示例昵称的战报"），能救就救，救不了也不猜。 */
 const TRAILING = ['的战报', '的直播', '的战绩', '开播了吗', '开播了', '开播', '直播', '吗', '呢', '？', '?', '。', '，', ','];
 
 /**
@@ -54,7 +54,7 @@ export function assertAlias(alias) {
   return normalized;
 }
 
-/** 显式主体写法：douyu:6657 / bilibili:947866 / bf6:1011… / qq:20002。 */
+/** 显式主体写法示例（编号均为合成占位）：douyu:10001 / bilibili:20002 / bf6:300003 / qq:40004。 */
 export function parseSubject(input) {
   const text = String(input ?? '').trim();
   let match = /^(douyu|bilibili)[:：](\d{1,20})$/i.exec(text);

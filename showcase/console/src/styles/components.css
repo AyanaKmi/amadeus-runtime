@@ -75,7 +75,7 @@
 @media (max-width:640px) { .am-command-results button { flex-direction:column; } }
 @media (prefers-reduced-motion:reduce) { .am-button { transition:none; }.am-button-spinner { animation:none; } }
 
-/* ── Baseline v1.1 content components (doc/ui/baseline/workspace.html §7) ──
+/* ── Baseline v1.1 content components ──
    Panels, stats, pills, queues, timelines, health rows and empty states that the
    product had never implemented. Pages must consume these instead of ad hoc CSS. */
 /* .am-page-heading is the legacy personalization/window head; alias it first (Wave 1),

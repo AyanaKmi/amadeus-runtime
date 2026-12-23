@@ -1,0 +1,37 @@
+name: 功能建议
+description: 提出改进建议或新能力需求
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **请勿提交真实账号、群号、昵称、聊天记录、Prompt、凭据、本机路径或生产日志。**
+        安全漏洞请勿在此提交，请按 [安全政策](https://github.com/AyanaKmi/amadeus-runtime/blob/main/SECURITY.md) 报告。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景与当前限制
+      description: 请描述希望解决的实际问题，以及当前版本无法满足的部分
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 可提及涉及的模块、契约或示例
+    validations:
+      required: true
+  - type: textarea
+    id: boundary
+    attributes:
+      label: 安全与权限边界
+      description: 该建议是否需要真实宿主、凭据、网络或额外授权
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已确认内容不包含真实隐私数据、凭据、Prompt 或本机路径
+          required: true
+        - label: 我已搜索过现有 Issue，避免重复提交
+          required: true

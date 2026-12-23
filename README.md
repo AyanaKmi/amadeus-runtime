@@ -535,7 +535,7 @@ Copyright (c) 2026 AyanaKmi
 - `labs/mcp/package-lock.json` 的依赖解析指向 `registry.npmmirror.com`，未对该镜像及依赖作安全认证，安装前请自行评估来源并自行承担风险。
 - Python 可选依赖与 `labs/mcp/requirements-*.txt` 不随源码包分发、未安装、未认证；`integrations/document-worker` 的临时 PPTX 在 pytest 运行时由 `python-pptx` 生成，不提交、不分发；`labs/mcp/fixtures/files/sample.xlsx` 是随包合成夹具，由 `openpyxl` 生成并含其生成元数据/Office 主题。
 - 当前**不新增形式化 NOTICE**，以上说明不构成法律结论；第三方依赖的许可文本以各上游包声明为准。若后续分发 Console 构建产物或捆绑第三方代码，须另行核对第三方许可与清单。
-- 安全报告渠道、公开仓库地址与发布授权尚未最终确定；请先阅读 [安全边界](docs/security.md)，不要在公开位置提交漏洞细节、凭据或真实数据。
+- 安全报告渠道与公开仓库地址：公开仓库为 <https://github.com/AyanaKmi/amadeus-runtime>；安全漏洞请勿通过公开 Issue 提交，请按 [安全边界](docs/security.md) 通过 GitHub 私密漏洞报告提交。
 
 ## 13 完整文档索引
 
