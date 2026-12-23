@@ -370,7 +370,6 @@ export class DocumentWorkerClient {
       };
       const onAbort = () => finish(new DocumentWorkerError('CANCELLED'));
       const timer = setTimeout(() => finish(), Math.max(1, remaining));
-      timer.unref?.();
       if (job.signal) {
         if (job.signal.aborted) return onAbort();
         job.signal.addEventListener('abort', onAbort, { once: true });
