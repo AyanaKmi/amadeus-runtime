@@ -4,6 +4,7 @@ import { transportFetch } from '../runtime/transport.js';
 // 说明：DSH 里 api: anthropic-messages 的提供商，本程序按 OpenAI 兼容模式调用
 // （A6API 这类中转站两种协议都支持；baseURL 缺 /v1 时自动补上）。
 // 密钥来源优先级：DSH .credentials.yaml 的 refs > 环境变量（含别名）。
+import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { getConfig, updateConfig } from '../runtime/public-config.js';
@@ -358,7 +359,7 @@ export function upsertProvider({ baseUrl, apiKey, models = [] }) {
     }
     return { provider: withResolvedKey(existing), created: false };
   }
-  const id = `custom_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const id = `custom_${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
   const modelNames = {};
   for (const m of entries) modelNames[m.id] = m.name;
   const provider = {
